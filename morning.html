@@ -663,8 +663,13 @@
     return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
   }
 
+  function getDailyIndex(d) {
+    const dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    return ((dayNum % VERSES.length) + VERSES.length) % VERSES.length;
+  }
+
   let currentList = VERSES;
-  let currentIdx = Math.floor(Math.random() * VERSES.length);
+  let currentIdx = getDailyIndex(new Date());
   let crossrefOpen = false;
 
   const FONT_SIZES = {
