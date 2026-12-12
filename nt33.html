@@ -210,11 +210,10 @@
     background: #FFF9EB;
     border: 1px solid rgba(217, 155, 38, 0.28);
     border-radius: 13px;
-    padding: 11px 13px;
+    padding: 12px 13px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 8px;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -224,11 +223,11 @@
     }
   }
 
-  .missed-info {
+  .missed-head {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .missed-title {
@@ -237,12 +236,47 @@
     color: #B47409;
   }
 
-  .missed-sub {
-    font-size: 12px;
+  .missed-hint {
+    font-size: 11px;
     color: var(--ink-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  .missed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .missed-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(217, 155, 38, 0.18);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .missed-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(251, 191, 36, 0.18);
+    }
+  }
+
+  .missed-item-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .missed-item-date {
+    font-size: 11px;
+    font-weight: 700;
+    color: #B47409;
+    margin-right: 4px;
   }
 
   .missed-btn {
@@ -253,8 +287,8 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
-    padding: 8px 12px;
-    border-radius: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
     cursor: pointer;
     flex-shrink: 0;
   }
@@ -412,11 +446,11 @@
     <h2 class="today-reading" id="todayReading"></h2>
     <button type="button" class="today-btn" id="todayBtn">오늘 분량 읽음 체크</button>
     <div class="missed-box" id="missedBox" style="display: none;">
-      <div class="missed-info">
+      <div class="missed-head">
         <span class="missed-title" id="missedTitle"></span>
-        <span class="missed-sub" id="missedSub"></span>
+        <span class="missed-hint">눌러서 바로 체크</span>
       </div>
-      <button type="button" class="missed-btn" id="missedBtn">가장 앞선 1일 체크</button>
+      <div class="missed-list" id="missedList"></div>
     </div>
   </section>
 
@@ -511,18 +545,41 @@
       render();
     };
 
-    const missedList = PLAN.filter((p) => p.date < today && !isChecked(p.day));
+    const missedItems = PLAN.filter((p) => p.date < today && !isChecked(p.day));
     const missedBox = document.getElementById("missedBox");
-    if (missedList.length > 0) {
+    const missedListEl = document.getElementById("missedList");
+    if (missedItems.length > 0) {
       missedBox.style.display = "flex";
-      document.getElementById("missedTitle").textContent = `밀린 말씀 ${missedList.length}일`;
-      document.getElementById("missedSub").textContent = `${missedList[0].label} · ${missedList[0].text}`;
-      document.getElementById("missedBtn").onclick = () => {
-        setChecked(missedList[0].day, true);
-        render();
-      };
+      document.getElementById("missedTitle").textContent = `밀린 말씀 ${missedItems.length}일`;
+      missedListEl.innerHTML = "";
+      missedItems.forEach((m) => {
+        const item = document.createElement("div");
+        item.className = "missed-item";
+
+        const txt = document.createElement("div");
+        txt.className = "missed-item-text";
+        const dt = document.createElement("span");
+        dt.className = "missed-item-date";
+        dt.textContent = `${m.day}일차 (${m.label})`;
+        txt.appendChild(dt);
+        txt.appendChild(document.createTextNode(m.text));
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "missed-btn";
+        btn.textContent = "체크";
+        btn.onclick = () => {
+          setChecked(m.day, true);
+          render();
+        };
+
+        item.appendChild(txt);
+        item.appendChild(btn);
+        missedListEl.appendChild(item);
+      });
     } else {
       missedBox.style.display = "none";
+      missedListEl.innerHTML = "";
     }
 
     const list = document.getElementById("dayList");
