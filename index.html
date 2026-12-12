@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>라이프 스타디 진도표</title>
+<style>
+  :root {
+    --bg: #F5F9F6;
+    --surface: #FFFFFF;
+    --surface-soft: #E9F4ED;
+    --ink: #132219;
+    --ink-muted: #5E7165;
+    --brand: #008B3B;
+    --brand-deep: #006B2D;
+    --brand-soft: #E2F3E9;
+    --ot: #006B2D;
+    --ot-soft: #E2F3E9;
+    --nt: #008B3B;
+    --nt-soft: #E2F3E9;
+    --gold: #008B3B;
+    --gold-soft: #E2F3E9;
+    --border: rgba(0, 107, 45, 0.12);
+    --shadow: 0 8px 24px rgba(0, 80, 35, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1511;
+      --surface: #16201A;
+      --surface-soft: #1F2D24;
+      --ink: #ECF4EF;
+      --ink-muted: #93A89B;
+      --brand: #2EC26B;
+      --brand-deep: #22A357;
+      --brand-soft: rgba(46, 194, 107, 0.16);
+      --ot: #4AD081;
+      --ot-soft: rgba(46, 194, 107, 0.16);
+      --nt: #2EC26B;
+      --nt-soft: rgba(46, 194, 107, 0.16);
+      --gold: #2EC26B;
+      --gold-soft: rgba(46, 194, 107, 0.16);
+      --border: rgba(46, 194, 107, 0.16);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    min-height: 100%;
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .date-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .title {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--brand);
+  }
+
+  /* Milestone Card */
+  .milestone-card {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ms-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .ms-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .ms-nums {
+    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #FFFFFF;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .milestone-card .bar-track {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .milestone-card .bar-fill.gold { background: #FFFFFF; }
+  .bar-fill.ot { background: var(--ot); }
+  .bar-fill.nt { background: var(--nt); }
+
+  .ms-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Today Reading Cards */
+  .today-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 580px) {
+    .today-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .track-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .track-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .track-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .today-done-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: none;
+  }
+
+  .today-done-tag.show {
+    display: inline-block;
+  }
+
+  .book-now {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+
+  .book-meta {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .check-btn {
+    width: 100%;
+    appearance: none;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--brand);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .check-btn:active {
+    transform: scale(0.985);
+  }
+
+  .check-btn.done {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1px solid var(--border);
+  }
+
+  .missed-box {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #FFF6E5;
+    border: 1px solid rgba(196, 127, 23, 0.25);
+    color: #8A5300;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .missed-box {
+      background: rgba(224, 178, 91, 0.14);
+      border-color: rgba(224, 178, 91, 0.28);
+      color: #F0C674;
+    }
+  }
+
+  .missed-box.show {
+    display: flex;
+  }
+
+  .missed-btn {
+    appearance: none;
+    border: none;
+    background: #C47F17;
+    color: #FFFFFF;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  /* Books List */
+  .book-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .book-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .book-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .book-name {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .book-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .book-badge.done {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .book-badge.reading {
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+
+  .book-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .book-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-step-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Notes Panel */
+  .notes-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .note-input {
+    width: 100%;
+    min-height: 76px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+
+  .save-note-btn {
+    appearance: none;
+    border: none;
+    background: var(--brand);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    align-self: flex-end;
+  }
+
+  .note-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .note-date {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .note-text {
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <span class="date-sub" id="todayLabel"></span>
+    <h1 class="title">500 라이프 스타디 진도표</h1>
+  </header>
+
+  <section class="milestone-card">
+    <div class="ms-top">
+      <span class="ms-label" id="milestoneTitle">500 라이프 스타디 이정표</span>
+      <span class="ms-nums" id="milestoneNums">376 / 500</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill gold" id="milestoneBar" style="width: 75%"></div>
+    </div>
+    <div class="ms-sub">
+      <span id="totalReadText">전체 1,984편 중 376편 완료</span>
+      <span id="remainText">500편까지 124편</span>
+    </div>
+  </section>
+
+  <section class="today-grid">
+    <div class="track-card">
+      <div class="track-head">
+        <span class="track-pill">오늘의 구약</span>
+        <span class="today-done-tag" id="otTodayTag">오늘 완료 ✓</span>
+      </div>
+      <div>
+        <h2 class="book-now" id="otNowTitle">출애굽기 38번</h2>
+        <div class="book-meta" id="otNowMeta">37 / 185편 완료</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ot" id="otBookBar" style="width: 20%"></div>
+      </div>
+      <div class="missed-box" id="otMissedBox">
+        <span id="otMissedText"></span>
+        <button type="button" class="missed-btn" id="otMissedBtn">1편 체크</button>
+      </div>
+      <button type="button" class="check-btn" id="otToggleBtn">출애굽기 38번 읽음 체크</button>
+    </div>
+
+    <div class="track-card">
+      <div class="track-head">
+        <span class="track-pill">오늘의 신약</span>
+        <span class="today-done-tag" id="ntTodayTag">오늘 완료 ✓</span>
+      </div>
+      <div>
+        <h2 class="book-now" id="ntNowTitle">누가복음 76번</h2>
+        <div class="book-meta" id="ntNowMeta">76 / 79편 완료 · 완독까지 3편!</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill nt" id="ntBookBar" style="width: 96%"></div>
+      </div>
+      <div class="missed-box" id="ntMissedBox">
+        <span id="ntMissedText"></span>
+        <button type="button" class="missed-btn" id="ntMissedBtn">1편 체크</button>
+      </div>
+      <button type="button" class="check-btn" id="ntToggleBtn">누가복음 76번 읽음 체크</button>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="ot">구약 (20권)</button>
+    <button type="button" class="tab-btn" data-tab="nt">신약 (21권)</button>
+    <button type="button" class="tab-btn" data-tab="notes">묵상 · 기도 노트</button>
+  </div>
+
+  <div id="otPanel" class="book-list"></div>
+  <div id="ntPanel" class="book-list hidden"></div>
+
+  <div id="notesPanel" class="book-list hidden">
+    <div class="notes-card">
+      <textarea class="note-input" id="noteInput" placeholder="오늘 읽은 메시지에서 만져진 요점이나 기도를 짧게 적어 보세요."></textarea>
+      <button type="button" class="save-note-btn" id="saveNoteBtn">노트 저장</button>
+    </div>
+    <div id="notesList" class="book-list"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const OT_BOOKS = [
+    { id: "gen", name: "창세기", total: 120, init: 120 },
+    { id: "exo", name: "출애굽기", total: 185, init: 37 },
+    { id: "lev", name: "레위기", total: 64, init: 0 },
+    { id: "num", name: "민수기", total: 53, init: 0 },
+    { id: "deu", name: "신명기", total: 30, init: 0 },
+    { id: "jos", name: "여호수아기", total: 15, init: 0 },
+    { id: "jdg", name: "사사기", total: 10, init: 0 },
+    { id: "rut", name: "룻기", total: 8, init: 0 },
+    { id: "sam", name: "사무엘기 상·하", total: 38, init: 0 },
+    { id: "kgs", name: "열왕기 상·하", total: 23, init: 0 },
+    { id: "chr", name: "역대기·에스라·느헤미야·에스더", total: 26, init: 0 },
+    { id: "job", name: "욥기", total: 38, init: 0 },
+    { id: "psa", name: "시편", total: 45, init: 0 },
+    { id: "pro", name: "잠언·전도서·아가", total: 20, init: 0 },
+    { id: "isa", name: "이사야서", total: 54, init: 0 },
+    { id: "jer", name: "예레미야·예레미야애가", total: 44, init: 0 },
+    { id: "eze", name: "에스겔서", total: 27, init: 0 },
+    { id: "dan", name: "다니엘서", total: 17, init: 0 },
+    { id: "min", name: "소신언서", total: 35, init: 0 },
+    { id: "zec", name: "스가랴서", total: 15, init: 0 }
+  ];
+
+  const NT_BOOKS = [
+    { id: "mat", name: "마태복음", total: 72, init: 72 },
+    { id: "mrk", name: "마가복음", total: 70, init: 70 },
+    { id: "luk", name: "누가복음", total: 79, init: 75 },
+    { id: "jhn", name: "요한복음", total: 51, init: 0 },
+    { id: "act", name: "사도행전", total: 72, init: 0 },
+    { id: "rom", name: "로마서", total: 69, init: 0 },
+    { id: "1co", name: "고린도전서", total: 69, init: 0 },
+    { id: "2co", name: "고린도후서", total: 59, init: 0 },
+    { id: "gal", name: "갈라디아서", total: 46, init: 0 },
+    { id: "eph", name: "에베소서", total: 97, init: 0 },
+    { id: "phi", name: "빌립보서", total: 62, init: 0 },
+    { id: "col", name: "골로새서", total: 65, init: 0 },
+    { id: "the", name: "데살로니가전후서", total: 31, init: 0 },
+    { id: "tim", name: "디모데전후서·디도서·빌레몬서", total: 28, init: 0 },
+    { id: "heb", name: "히브리서", total: 69, init: 0 },
+    { id: "jas", name: "야고보서", total: 14, init: 0 },
+    { id: "1pe", name: "베드로전서", total: 34, init: 0 },
+    { id: "2pe", name: "베드로후서", total: 13, init: 0 },
+    { id: "joh", name: "요한서신", total: 44, init: 0 },
+    { id: "jud", name: "유다서", total: 5, init: 0 },
+    { id: "rev", name: "요한계시록", total: 68, init: 0 }
+  ];
+
+  const MILESTONES = [500, 750, 1000, 1500, 1750, 1984];
+  // 2026-12-12 anchor: OT = 출애굽기 38번 (120+38 = 158), NT = 누가복음 76번 (72+70+76 = 218)
+  const ANCHOR_DATE = new Date(2026, 11, 12);
+  const ANCHOR_OT_INDEX = 158;
+  const ANCHOR_NT_INDEX = 218;
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatKoreanDate(d) {
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+  }
+
+  function getDayOffset() {
+    const now = new Date();
+    const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((todayLocal - ANCHOR_DATE) / 86400000);
+  }
+
+  function findByCumulativeIndex(books, targetIdx) {
+    let acc = 0;
+    for (const b of books) {
+      if (targetIdx <= acc + b.total) {
+        return { book: b, msg: Math.max(1, targetIdx - acc) };
+      }
+      acc += b.total;
+    }
+    const last = books[books.length - 1];
+    return { book: last, msg: last.total };
+  }
+
+  function getBookRead(book) {
+    const saved = localStorage.getItem("book_" + book.id);
+    if (saved === null) return book.init;
+    const n = parseInt(saved, 10);
+    return isNaN(n) ? book.init : Math.max(0, Math.min(book.total, n));
+  }
+
+  function setBookRead(book, val) {
+    const clamped = Math.max(0, Math.min(book.total, val));
+    localStorage.setItem("book_" + book.id, String(clamped));
+  }
+
+  function renderAll() {
+    document.getElementById("todayLabel").textContent = formatKoreanDate(new Date());
+
+    const otTotal = OT_BOOKS.reduce((s, b) => s + b.total, 0);
+    const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
+    const ntTotal = NT_BOOKS.reduce((s, b) => s + b.total, 0);
+    const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
+    const allTotal = otTotal + ntTotal;
+    const allRead = otRead + ntRead;
+
+    const target = MILESTONES.find((m) => allRead < m) || allTotal;
+    const pctMs = Math.min(100, Math.round((allRead / target) * 100));
+    const pctAll = ((allRead / allTotal) * 100).toFixed(1);
+
+    document.getElementById("milestoneTitle").textContent = `${target} 라이프 스타디 이정표`;
+    document.getElementById("milestoneNums").textContent = `${allRead} / ${target}`;
+    document.getElementById("milestoneBar").style.width = `${pctMs}%`;
+    document.getElementById("totalReadText").textContent = `전체 ${allTotal.toLocaleString()}편 중 ${allRead.toLocaleString()}편 완료 (${pctAll}%)`;
+    document.getElementById("remainText").textContent = allRead >= allTotal ? "완독!" : `${target}편까지 ${target - allRead}편`;
+
+    const offset = getDayOffset();
+    const otSched = findByCumulativeIndex(OT_BOOKS, ANCHOR_OT_INDEX + offset);
+    const ntSched = findByCumulativeIndex(NT_BOOKS, ANCHOR_NT_INDEX + offset);
+
+    // OT Card (stays on today's scheduled message!)
+    const otBookRead = getBookRead(otSched.book);
+    const otDoneToday = otBookRead >= otSched.msg;
+    document.getElementById("otNowTitle").textContent = `${otSched.book.name} ${otSched.msg}번`;
+    const otLeft = otSched.book.total - otBookRead;
+    document.getElementById("otNowMeta").textContent = `${otBookRead} / ${otSched.book.total}편 완료` + (otLeft > 0 && otLeft <= 5 ? ` · 완독까지 ${otLeft}편!` : "");
+    document.getElementById("otBookBar").style.width = `${Math.round((otBookRead / otSched.book.total) * 100)}%`;
+    document.getElementById("otTodayTag").classList.toggle("show", otDoneToday);
+    const otBtn = document.getElementById("otToggleBtn");
+    otBtn.classList.toggle("done", otDoneToday);
+    otBtn.textContent = otDoneToday
+      ? `${otSched.book.name} ${otSched.msg}번 완료 ✓ (누르면 취소)`
+      : `${otSched.book.name} ${otSched.msg}번 읽음 체크`;
+
+    // OT Missed check
+    const otPrevTarget = Math.max(0, ANCHOR_OT_INDEX + offset - 1);
+    const otMissed = Math.max(0, otPrevTarget - otRead);
+    const otMissedBox = document.getElementById("otMissedBox");
+    if (otMissed > 0) {
+      const nextOt = findByCumulativeIndex(OT_BOOKS, otRead + 1);
+      document.getElementById("otMissedText").textContent = `밀린 ${otMissed}편 · ${nextOt.book.name} ${nextOt.msg}번`;
+      otMissedBox.classList.add("show");
+    } else {
+      otMissedBox.classList.remove("show");
+    }
+
+    // NT Card (stays on today's scheduled message!)
+    const ntBookRead = getBookRead(ntSched.book);
+    const ntDoneToday = ntBookRead >= ntSched.msg;
+    document.getElementById("ntNowTitle").textContent = `${ntSched.book.name} ${ntSched.msg}번`;
+    const ntLeft = ntSched.book.total - ntBookRead;
+    document.getElementById("ntNowMeta").textContent = `${ntBookRead} / ${ntSched.book.total}편 완료` + (ntLeft > 0 && ntLeft <= 5 ? ` · 완독까지 ${ntLeft}편!` : "");
+    document.getElementById("ntBookBar").style.width = `${Math.round((ntBookRead / ntSched.book.total) * 100)}%`;
+    document.getElementById("ntTodayTag").classList.toggle("show", ntDoneToday);
+    const ntBtn = document.getElementById("ntToggleBtn");
+    ntBtn.classList.toggle("done", ntDoneToday);
+    ntBtn.textContent = ntDoneToday
+      ? `${ntSched.book.name} ${ntSched.msg}번 완료 ✓ (누르면 취소)`
+      : `${ntSched.book.name} ${ntSched.msg}번 읽음 체크`;
+
+    // NT Missed check
+    const ntPrevTarget = Math.max(0, ANCHOR_NT_INDEX + offset - 1);
+    const ntMissed = Math.max(0, ntPrevTarget - ntRead);
+    const ntMissedBox = document.getElementById("ntMissedBox");
+    if (ntMissed > 0) {
+      const nextNt = findByCumulativeIndex(NT_BOOKS, ntRead + 1);
+      document.getElementById("ntMissedText").textContent = `밀린 ${ntMissed}편 · ${nextNt.book.name} ${nextNt.msg}번`;
+      ntMissedBox.classList.add("show");
+    } else {
+      ntMissedBox.classList.remove("show");
+    }
+
+    renderBookList("otPanel", OT_BOOKS, "ot", otSched.book.id);
+    renderBookList("ntPanel", NT_BOOKS, "nt", ntSched.book.id);
+    renderNotes();
+  }
+
+  function renderBookList(panelId, books, cls, activeBookId) {
+    const panel = document.getElementById(panelId);
+    panel.innerHTML = "";
+
+    books.forEach((b) => {
+      const read = getBookRead(b);
+      const pct = Math.round((read / b.total) * 100);
+      const row = document.createElement("div");
+      row.className = "book-row";
+
+      const top = document.createElement("div");
+      top.className = "book-row-top";
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "book-name";
+      nameWrap.textContent = b.name;
+
+      if (read >= b.total) {
+        const badge = document.createElement("span");
+        badge.className = "book-badge done";
+        badge.textContent = "완료";
+        nameWrap.appendChild(badge);
+      } else if (b.id === activeBookId) {
+        const badge = document.createElement("span");
+        badge.className = "book-badge reading";
+        badge.textContent = "오늘";
+        nameWrap.appendChild(badge);
+      }
+
+      const count = document.createElement("span");
+      count.className = "book-count";
+      count.textContent = `${read} / ${b.total}편`;
+
+      top.appendChild(nameWrap);
+      top.appendChild(count);
+
+      const bar = document.createElement("div");
+      bar.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = `bar-fill ${cls}`;
+      fill.style.width = `${pct}%`;
+      bar.appendChild(fill);
+
+      const actions = document.createElement("div");
+      actions.className = "book-actions";
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "mini-step-btn";
+      minusBtn.textContent = "-1";
+      minusBtn.addEventListener("click", () => {
+        setBookRead(b, read - 1);
+        renderAll();
+      });
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "mini-step-btn";
+      plusBtn.textContent = "+1";
+      plusBtn.addEventListener("click", () => {
+        setBookRead(b, read + 1);
+        renderAll();
+      });
+
+      actions.appendChild(minusBtn);
+      actions.appendChild(plusBtn);
+
+      row.appendChild(top);
+      row.appendChild(bar);
+      row.appendChild(actions);
+      panel.appendChild(row);
+    });
+  }
+
+  function renderNotes() {
+    const list = document.getElementById("notesList");
+    list.innerHTML = "";
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("note_")) keys.push(k);
+    }
+    keys.sort().reverse();
+
+    if (keys.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "note-item";
+      empty.innerHTML = `<span class="note-date">아직 기록한 노트가 없어요</span><span class="note-text">오늘 읽은 출애굽기·누가복음에서 인상 깊었던 구절이나 기도를 남겨 보세요.</span>`;
+      list.appendChild(empty);
+      return;
+    }
+
+    keys.forEach((k) => {
+      const raw = localStorage.getItem(k);
+      if (!raw) return;
+      const item = document.createElement("div");
+      item.className = "note-item";
+      const d = document.createElement("span");
+      d.className = "note-date";
+      d.textContent = k.replace("note_", "").slice(0, 10);
+      const t = document.createElement("span");
+      t.className = "note-text";
+      t.textContent = raw;
+      item.appendChild(d);
+      item.appendChild(t);
+      list.appendChild(item);
+    });
+  }
+
+  document.getElementById("otToggleBtn").addEventListener("click", () => {
+    const otSched = findByCumulativeIndex(OT_BOOKS, ANCHOR_OT_INDEX + getDayOffset());
+    const cur = getBookRead(otSched.book);
+    if (cur >= otSched.msg) {
+      setBookRead(otSched.book, otSched.msg - 1);
+    } else {
+      setBookRead(otSched.book, otSched.msg);
+      localStorage.setItem("last_ot_date", todayStr());
+    }
+    renderAll();
+  });
+
+  document.getElementById("ntToggleBtn").addEventListener("click", () => {
+    const ntSched = findByCumulativeIndex(NT_BOOKS, ANCHOR_NT_INDEX + getDayOffset());
+    const cur = getBookRead(ntSched.book);
+    if (cur >= ntSched.msg) {
+      setBookRead(ntSched.book, ntSched.msg - 1);
+    } else {
+      setBookRead(ntSched.book, ntSched.msg);
+      localStorage.setItem("last_nt_date", todayStr());
+    }
+    renderAll();
+  });
+
+  document.getElementById("otMissedBtn").addEventListener("click", () => {
+    const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
+    const nextOt = findByCumulativeIndex(OT_BOOKS, otRead + 1);
+    setBookRead(nextOt.book, nextOt.msg);
+    renderAll();
+  });
+
+  document.getElementById("ntMissedBtn").addEventListener("click", () => {
+    const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
+    const nextNt = findByCumulativeIndex(NT_BOOKS, ntRead + 1);
+    setBookRead(nextNt.book, nextNt.msg);
+    renderAll();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.getElementById("otPanel").classList.toggle("hidden", tab !== "ot");
+      document.getElementById("ntPanel").classList.toggle("hidden", tab !== "nt");
+      document.getElementById("notesPanel").classList.toggle("hidden", tab !== "notes");
+    });
+  });
+
+  document.getElementById("saveNoteBtn").addEventListener("click", () => {
+    const input = document.getElementById("noteInput");
+    const text = input.value.trim();
+    if (!text) return;
+    const key = `note_${todayStr()}_${Date.now()}`;
+    localStorage.setItem(key, text);
+    input.value = "";
+    renderNotes();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
