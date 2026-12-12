@@ -442,10 +442,11 @@
       <h1 class="title">신약성경 한 달 완독</h1>
     </div>
     <span class="period-pill" id="periodPill">2026.11.16 – 2026.12.18 · 하루 8장 (마지막 날 4장)</span>
-    <label class="start-row">
+    <div class="start-row">
       <span>시작일 설정</span>
       <input type="date" id="startDateInput" class="start-date-input">
-    </label>
+      <button type="button" id="resetNtBtn" style="border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;cursor:pointer;">초기화</button>
+    </div>
   </header>
 
   <section class="progress-card">
@@ -716,6 +717,12 @@
       localStorage.setItem(START_KEY, val);
       render();
     }
+  });
+
+  document.getElementById("resetNtBtn").addEventListener("click", () => {
+    PLAN.forEach((p) => localStorage.removeItem("nt33_day_" + p.day));
+    localStorage.setItem(START_KEY, todayStr());
+    render();
   });
 
   render();
