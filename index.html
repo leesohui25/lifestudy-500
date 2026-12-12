@@ -1030,13 +1030,46 @@
         allDoneBtn.addEventListener("click", () => {
           setBookRead(b, isNaN(restoreVal) ? 0 : restoreVal);
           localStorage.removeItem("prev_" + b.id);
+          const prevAnchor = localStorage.getItem("prev_anchor_" + b.id);
+          if (prevAnchor !== null) {
+            if (prevAnchor === "__NONE__") {
+              localStorage.removeItem(CUSTOM_ANCHOR_KEY);
+            } else {
+              localStorage.setItem(CUSTOM_ANCHOR_KEY, prevAnchor);
+            }
+            localStorage.removeItem("prev_anchor_" + b.id);
+          }
           renderAll();
         });
       } else {
         allDoneBtn.textContent = "다 읽음";
         allDoneBtn.addEventListener("click", () => {
           localStorage.setItem("prev_" + b.id, String(read));
+          const curAnchorRaw = localStorage.getItem(CUSTOM_ANCHOR_KEY);
+          localStorage.setItem("prev_anchor_" + b.id, curAnchorRaw !== null ? curAnchorRaw : "__NONE__");
           setBookRead(b, b.total);
+          const ranges = getScheduleRanges();
+          if (cls === "ot") {
+            const newOtRead = OT_BOOKS.reduce((s, x) => s + getBookRead(x), 0);
+            if (ranges.otStart <= newOtRead) {
+              localStorage.removeItem(CUSTOM_START_KEY);
+              localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+                date: todayStr(),
+                ot: Math.min(1984, newOtRead + 1),
+                nt: ranges.ntStart
+              }));
+            }
+          } else {
+            const newNtRead = NT_BOOKS.reduce((s, x) => s + getBookRead(x), 0);
+            if (ranges.ntStart <= newNtRead) {
+              localStorage.removeItem(CUSTOM_START_KEY);
+              localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+                date: todayStr(),
+                ot: ranges.otStart,
+                nt: Math.min(1984, newNtRead + 1)
+              }));
+            }
+          }
           renderAll();
         });
       }
