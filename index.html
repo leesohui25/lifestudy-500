@@ -498,6 +498,55 @@
     cursor: pointer;
   }
 
+  .anchor-panel {
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .anchor-panel.hidden { display: none; }
+
+  .anchor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .anchor-row select, .anchor-row input[type="number"] {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .anchor-row select { flex: 1; min-width: 0; }
+  .anchor-row input[type="number"] { width: 64px; text-align: center; }
+
+  .anchor-apply-btn {
+    appearance: none;
+    border: none;
+    background: var(--emerald, #008B3B);
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   .hidden { display: none; }
 </style>
 </head>
@@ -529,6 +578,22 @@
         <option value="4">4편</option>
         <option value="5">5편</option>
       </select>
+    </div>
+    <button type="button" id="openAnchorBtn" class="start-row" style="cursor:pointer;">이미 읽고 있어요 · 현재 진도로 맞추기 ▾</button>
+    <div id="anchorPanel" class="anchor-panel hidden">
+      <div class="anchor-row">
+        <span style="width:34px;color:var(--ink-muted);">구약</span>
+        <select id="anchorOtBook"></select>
+        <input type="number" id="anchorOtMsg" min="1" value="1">
+        <span>번</span>
+      </div>
+      <div class="anchor-row">
+        <span style="width:34px;color:var(--ink-muted);">신약</span>
+        <select id="anchorNtBook"></select>
+        <input type="number" id="anchorNtMsg" min="1" value="1">
+        <span>번</span>
+      </div>
+      <button type="button" id="applyAnchorBtn" class="anchor-apply-btn">오늘부터 이 진도로 시작하기</button>
     </div>
   </header>
 
@@ -679,12 +744,32 @@
   }
 
   const CUSTOM_START_KEY = "ls_custom_start_date";
+  const CUSTOM_ANCHOR_KEY = "ls_custom_anchor";
   const OT_PACE_KEY = "ls_ot_per_day";
   const NT_PACE_KEY = "ls_nt_per_day";
 
   function getCustomStartDate() {
     const saved = localStorage.getItem(CUSTOM_START_KEY);
     return (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) ? saved : null;
+  }
+
+  function getCustomAnchor() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_ANCHOR_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && /^\d{4}-\d{2}-\d{2}$/.test(obj.date) && obj.ot >= 1 && obj.nt >= 1) return obj;
+    } catch (e) {}
+    return null;
+  }
+
+  function toCumulativeIndex(books, bookId, msg) {
+    let acc = 0;
+    for (const b of books) {
+      if (b.id === bookId) return acc + Math.max(1, Math.min(b.total, msg));
+      acc += b.total;
+    }
+    return 1;
   }
 
   function getPace(key) {
@@ -695,9 +780,26 @@
   function getScheduleRanges() {
     const now = new Date();
     const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const customAnchor = getCustomAnchor();
     const custom = getCustomStartDate();
     const otPace = getPace(OT_PACE_KEY);
     const ntPace = getPace(NT_PACE_KEY);
+
+    if (customAnchor) {
+      const [ay, am, ad] = customAnchor.date.split("-").map(Number);
+      const anchorLocal = new Date(ay, am - 1, ad);
+      const offset = Math.max(0, Math.round((todayLocal - anchorLocal) / 86400000));
+      const otStart = Math.max(1, customAnchor.ot + offset * otPace);
+      const ntStart = Math.max(1, customAnchor.nt + offset * ntPace);
+      return {
+        otStart,
+        otEnd: otStart + otPace - 1,
+        ntStart,
+        ntEnd: ntStart + ntPace - 1,
+        otPace,
+        ntPace
+      };
+    }
 
     if (custom) {
       const [sy, sm, sd] = custom.split("-").map(Number);
@@ -766,8 +868,9 @@
   function renderAll() {
     document.getElementById("todayLabel").textContent = formatKoreanDate(new Date());
     const customStart = getCustomStartDate();
+    const customAnchor = getCustomAnchor();
     document.getElementById("customStartInput").value = customStart || "";
-    document.getElementById("resetStartBtn").style.display = customStart ? "inline-block" : "none";
+    document.getElementById("resetStartBtn").style.display = (customStart || customAnchor) ? "inline-block" : "none";
 
     const ranges = getScheduleRanges();
     document.getElementById("otPaceSelect").value = String(ranges.otPace);
@@ -1068,6 +1171,7 @@
   document.getElementById("customStartInput").addEventListener("change", (e) => {
     const val = e.target.value;
     if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      localStorage.removeItem(CUSTOM_ANCHOR_KEY);
       localStorage.setItem(CUSTOM_START_KEY, val);
       renderAll();
     }
@@ -1075,6 +1179,53 @@
 
   document.getElementById("resetStartBtn").addEventListener("click", () => {
     localStorage.removeItem(CUSTOM_START_KEY);
+    localStorage.removeItem(CUSTOM_ANCHOR_KEY);
+    renderAll();
+  });
+
+  function initAnchorSelectors() {
+    const otSel = document.getElementById("anchorOtBook");
+    const ntSel = document.getElementById("anchorNtBook");
+    OT_BOOKS.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.id;
+      opt.textContent = `${b.name} (${b.total}편)`;
+      otSel.appendChild(opt);
+    });
+    NT_BOOKS.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.id;
+      opt.textContent = `${b.name} (${b.total}편)`;
+      ntSel.appendChild(opt);
+    });
+  }
+  initAnchorSelectors();
+
+  document.getElementById("openAnchorBtn").addEventListener("click", () => {
+    const panel = document.getElementById("anchorPanel");
+    const ranges = getScheduleRanges();
+    const curOt = findByCumulativeIndex(OT_BOOKS, ranges.otStart);
+    const curNt = findByCumulativeIndex(NT_BOOKS, ranges.ntStart);
+    document.getElementById("anchorOtBook").value = curOt.book.id;
+    document.getElementById("anchorOtMsg").value = curOt.msg;
+    document.getElementById("anchorNtBook").value = curNt.book.id;
+    document.getElementById("anchorNtMsg").value = curNt.msg;
+    panel.classList.toggle("hidden");
+  });
+
+  document.getElementById("applyAnchorBtn").addEventListener("click", () => {
+    const otBookId = document.getElementById("anchorOtBook").value;
+    const otMsg = parseInt(document.getElementById("anchorOtMsg").value || "1", 10);
+    const ntBookId = document.getElementById("anchorNtBook").value;
+    const ntMsg = parseInt(document.getElementById("anchorNtMsg").value || "1", 10);
+    const otIdx = toCumulativeIndex(OT_BOOKS, otBookId, isNaN(otMsg) ? 1 : otMsg);
+    const ntIdx = toCumulativeIndex(NT_BOOKS, ntBookId, isNaN(ntMsg) ? 1 : ntMsg);
+
+    localStorage.removeItem(CUSTOM_START_KEY);
+    localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({ date: todayStr(), ot: otIdx, nt: ntIdx }));
+    setCumulativeRead(OT_BOOKS, Math.max(0, otIdx - 1));
+    setCumulativeRead(NT_BOOKS, Math.max(0, ntIdx - 1));
+    document.getElementById("anchorPanel").classList.add("hidden");
     renderAll();
   });
 
