@@ -910,8 +910,54 @@
         renderAll();
       });
 
+      const allDoneBtn = document.createElement("button");
+      allDoneBtn.type = "button";
+      allDoneBtn.className = "mini-step-btn";
+      allDoneBtn.style.marginLeft = "auto";
+      if (read >= b.total) {
+        allDoneBtn.textContent = "완독 ✓";
+        allDoneBtn.style.color = "var(--emerald, #008B3B)";
+        allDoneBtn.addEventListener("click", () => {
+          if (allDoneBtn.dataset.confirm === "1") {
+            setBookRead(b, 0);
+            renderAll();
+          } else {
+            allDoneBtn.dataset.confirm = "1";
+            allDoneBtn.textContent = "초기화할까요?";
+            setTimeout(() => {
+              if (allDoneBtn.isConnected) {
+                allDoneBtn.dataset.confirm = "";
+                allDoneBtn.textContent = "완독 ✓";
+              }
+            }, 3000);
+          }
+        });
+      } else {
+        allDoneBtn.textContent = "다 읽음";
+        allDoneBtn.addEventListener("click", () => {
+          if (allDoneBtn.dataset.confirm === "1") {
+            setBookRead(b, b.total);
+            renderAll();
+          } else {
+            allDoneBtn.dataset.confirm = "1";
+            allDoneBtn.textContent = "완료할까요?";
+            allDoneBtn.style.color = "var(--emerald, #008B3B)";
+            allDoneBtn.style.fontWeight = "800";
+            setTimeout(() => {
+              if (allDoneBtn.isConnected) {
+                allDoneBtn.dataset.confirm = "";
+                allDoneBtn.textContent = "다 읽음";
+                allDoneBtn.style.color = "";
+                allDoneBtn.style.fontWeight = "";
+              }
+            }, 3000);
+          }
+        });
+      }
+
       actions.appendChild(minusBtn);
       actions.appendChild(plusBtn);
+      actions.appendChild(allDoneBtn);
 
       row.appendChild(top);
       row.appendChild(bar);
