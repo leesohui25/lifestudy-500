@@ -1,0 +1,16 @@
+{
+  "name": "신약성경 한 달 완독",
+  "short_name": "신약 한 달 완독",
+  "start_url": "./nt33.html",
+  "display": "standalone",
+  "background_color": "#F7FAFF",
+  "theme_color": "#6CA4E8",
+  "icons": [
+    {
+      "src": "icon-nt33.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

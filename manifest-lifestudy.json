@@ -1,0 +1,16 @@
+{
+  "name": "라이프 스타디 진도표",
+  "short_name": "라이프 스타디",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F8F5",
+  "theme_color": "#1F7A53",
+  "icons": [
+    {
+      "src": "icon-lifestudy.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
