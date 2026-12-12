@@ -915,15 +915,18 @@
       allDoneBtn.className = "mini-step-btn";
       allDoneBtn.style.marginLeft = "auto";
       if (read >= b.total) {
+        const prevSaved = localStorage.getItem("prev_" + b.id);
+        const restoreVal = prevSaved !== null ? parseInt(prevSaved, 10) : 0;
         allDoneBtn.textContent = "완독 ✓";
         allDoneBtn.style.color = "var(--emerald, #008B3B)";
         allDoneBtn.addEventListener("click", () => {
           if (allDoneBtn.dataset.confirm === "1") {
-            setBookRead(b, 0);
+            setBookRead(b, isNaN(restoreVal) ? 0 : restoreVal);
+            localStorage.removeItem("prev_" + b.id);
             renderAll();
           } else {
             allDoneBtn.dataset.confirm = "1";
-            allDoneBtn.textContent = "초기화할까요?";
+            allDoneBtn.textContent = restoreVal > 0 ? `${restoreVal}번으로 되돌릴까요?` : "초기화할까요?";
             setTimeout(() => {
               if (allDoneBtn.isConnected) {
                 allDoneBtn.dataset.confirm = "";
@@ -936,6 +939,7 @@
         allDoneBtn.textContent = "다 읽음";
         allDoneBtn.addEventListener("click", () => {
           if (allDoneBtn.dataset.confirm === "1") {
+            localStorage.setItem("prev_" + b.id, String(read));
             setBookRead(b, b.total);
             renderAll();
           } else {
