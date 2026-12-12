@@ -546,7 +546,12 @@
 
   function getStartDate() {
     const saved = localStorage.getItem(START_KEY);
-    return (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) ? saved : DEFAULT_START;
+    if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+    const hasAnyChecked = PLAN.some((p) => localStorage.getItem("nt33_day_" + p.day) === "1");
+    if (hasAnyChecked) return DEFAULT_START;
+    const today = todayStr();
+    localStorage.setItem(START_KEY, today);
+    return today;
   }
 
   function buildPlan() {
