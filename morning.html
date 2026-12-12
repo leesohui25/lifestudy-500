@@ -673,7 +673,7 @@
 
     <div class="card-actions">
       <button type="button" class="save-btn" id="saveBtn">🔖 기억해 두기</button>
-      <button type="button" class="primary-btn" id="randomBtn">다른 말씀 보기</button>
+      <button type="button" class="primary-btn" id="randomBtn">다음 말씀 보기</button>
     </div>
 
     <div class="memo-box" id="memoBox">
@@ -2875,8 +2875,10 @@
   }
 
   function getDailyIndex(d) {
-    const dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-    return ((dayNum % VERSES.length) + VERSES.length) % VERSES.length;
+    const anchor = Date.UTC(2026, 11, 12);
+    const target = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const diff = Math.round((target - anchor) / 86400000);
+    return ((diff % VERSES.length) + VERSES.length) % VERSES.length;
   }
 
   let currentList = VERSES;
@@ -3092,11 +3094,7 @@
 
   function pickNextRandom() {
     if (currentList.length <= 1) return;
-    let next = Math.floor(Math.random() * currentList.length);
-    if (next === currentIdx) {
-      next = (next + 1 + Math.floor(Math.random() * (currentList.length - 1))) % currentList.length;
-    }
-    currentIdx = next;
+    currentIdx = (currentIdx + 1) % currentList.length;
     crossrefOpen = false;
     render();
   }
