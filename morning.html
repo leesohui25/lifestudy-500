@@ -348,6 +348,32 @@
     line-height: 1.6;
   }
 
+  .timer-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .preset-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    border-radius: 10px;
+    padding: 7px 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
   .timer-btn {
     appearance: none;
     width: 100%;
@@ -425,8 +451,14 @@
 
   <section class="timer-card">
     <div class="timer-head">
-      <h2 class="timer-title">🕊️ 5분 · 주님을 접촉함</h2>
+      <h2 class="timer-title" id="timerTitle">🕊️ 5분 · 주님을 접촉함</h2>
       <span class="timer-clock" id="timerClock">05:00</span>
+    </div>
+    <div class="timer-presets" id="timerPresets">
+      <button type="button" class="preset-btn" data-min="3">3분</button>
+      <button type="button" class="preset-btn active" data-min="5">5분</button>
+      <button type="button" class="preset-btn" data-min="10">10분</button>
+      <button type="button" class="preset-btn" data-min="15">15분</button>
     </div>
     <div class="timer-guide" id="timerGuide">
       말씀을 읽은 뒤 5분 동안 멈춰서, 천천히 숨을 들이쉬며 "오, 주 예수님" 하고 주님의 이름을 불러 보세요.
@@ -682,8 +714,10 @@
 
   document.getElementById("randomBtn").addEventListener("click", pickNextRandom);
 
-  // 5-minute prayer timer
-  let timerSeconds = 300;
+  // Prayer timer (3, 5, 10, 15 min)
+  let selectedMin = parseInt(localStorage.getItem("morning_prayer_min") || "5", 10);
+  if (![3, 5, 10, 15].includes(selectedMin)) selectedMin = 5;
+  let timerSeconds = selectedMin * 60;
   let timerId = null;
 
   function formatClock(sec) {
@@ -692,10 +726,18 @@
     return `${m}:${s}`;
   }
 
+  function syncPresetButtons() {
+    document.querySelectorAll("#timerPresets .preset-btn").forEach((b) => {
+      b.classList.toggle("active", parseInt(b.dataset.min, 10) === selectedMin);
+    });
+    document.getElementById("timerTitle").textContent = `🕊️ ${selectedMin}분 · 주님을 접촉함`;
+  }
+
   function updateTimerUI(state) {
     const clock = document.getElementById("timerClock");
     const btn = document.getElementById("timerBtn");
     const guide = document.getElementById("timerGuide");
+    syncPresetButtons();
     clock.textContent = formatClock(timerSeconds);
     btn.classList.remove("running", "finished");
 
@@ -705,13 +747,26 @@
       guide.textContent = "눈을 감거나 화면을 내려놓고, 조용히 '오, 주 예수님' 하며 주님을 접촉해 보세요.";
     } else if (state === "finished") {
       btn.classList.add("finished");
-      btn.textContent = "✓ 5분 완료 · 다시 시작하기";
+      btn.textContent = `✓ ${selectedMin}분 완료 · 다시 시작하기`;
       guide.textContent = "오늘 아침도 주님 안에서 평안한 하루 보내세요. 이제 휴대폰을 내려놓으셔도 좋아요.";
     } else {
-      btn.textContent = timerSeconds < 300 ? "이어서 하기" : "5분 기도 시작하기";
-      guide.textContent = "말씀을 읽은 뒤 5분 동안 멈춰서, 천천히 숨을 들이쉬며 \"오, 주 예수님\" 하고 주님의 이름을 불러 보세요.";
+      btn.textContent = timerSeconds < selectedMin * 60 ? "이어서 하기" : `${selectedMin}분 기도 시작하기`;
+      guide.textContent = `말씀을 읽은 뒤 ${selectedMin}분 동안 멈춰서, 천천히 숨을 들이쉬며 "오, 주 예수님" 하고 주님의 이름을 불러 보세요.`;
     }
   }
+
+  document.querySelectorAll("#timerPresets .preset-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      selectedMin = parseInt(b.dataset.min, 10);
+      localStorage.setItem("morning_prayer_min", String(selectedMin));
+      timerSeconds = selectedMin * 60;
+      updateTimerUI("idle");
+    });
+  });
 
   document.getElementById("timerBtn").addEventListener("click", () => {
     if (timerId !== null) {
@@ -721,7 +776,7 @@
       return;
     }
     if (timerSeconds <= 0) {
-      timerSeconds = 300;
+      timerSeconds = selectedMin * 60;
     }
     updateTimerUI("running");
     timerId = setInterval(() => {
@@ -736,6 +791,8 @@
       }
     }, 1000);
   });
+
+  updateTimerUI("idle");
 
   render();
 })();
