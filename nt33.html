@@ -610,7 +610,9 @@
     if (missedItems.length > 0) {
       missedBox.style.display = "flex";
       document.getElementById("missedTitle").textContent = `밀린 말씀 ${missedItems.length}일`;
-      document.getElementById("missedAllBtn").onclick = () => {
+      const allBtn = document.getElementById("missedAllBtn");
+      allBtn.style.display = missedItems.length > 1 ? "inline-block" : "none";
+      allBtn.onclick = () => {
         missedItems.forEach((m) => setChecked(m.day, true));
         render();
       };
