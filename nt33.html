@@ -91,6 +91,30 @@
     border-radius: 999px;
   }
 
+  .start-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .start-date-input {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+  }
+
   /* Progress Card */
   .progress-card {
     background: var(--sage);
@@ -421,7 +445,11 @@
       </svg>
       <h1 class="title">신약성경 한 달 완독</h1>
     </div>
-    <span class="period-pill">2026.11.16 – 2026.12.18 · 하루 8장 (마지막 날 4장)</span>
+    <span class="period-pill" id="periodPill">2026.11.16 – 2026.12.18 · 하루 8장 (마지막 날 4장)</span>
+    <label class="start-row">
+      <span>시작일 설정</span>
+      <input type="date" id="startDateInput" class="start-date-input">
+    </label>
   </header>
 
   <section class="progress-card">
@@ -516,11 +544,46 @@
     localStorage.setItem("nt33_day_" + dayNum, val ? "1" : "0");
   }
 
+  const DEFAULT_START = "2026-11-16";
+  const START_KEY = "nt33_start_date";
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function getStartDate() {
+    const saved = localStorage.getItem(START_KEY);
+    return (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) ? saved : DEFAULT_START;
+  }
+
+  function buildPlan() {
+    const startStr = getStartDate();
+    const [sy, sm, sd] = startStr.split("-").map(Number);
+    return PLAN.map((p) => {
+      const dt = new Date(sy, sm - 1, sd + (p.day - 1));
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      const w = WEEKDAYS[dt.getDay()];
+      return {
+        day: p.day,
+        date: `${y}-${m}-${d}`,
+        label: `${dt.getMonth() + 1}/${d} (${w})`,
+        dotDate: `${y}.${m}.${d}`,
+        text: p.text,
+        ch: p.ch
+      };
+    });
+  }
+
   function render() {
+    const plan = buildPlan();
+    const startItem = plan[0];
+    const endItem = plan[plan.length - 1];
+    document.getElementById("periodPill").textContent = `${startItem.dotDate} – ${endItem.dotDate} · 하루 8장 (마지막 날 4장)`;
+    document.getElementById("startDateInput").value = getStartDate();
+
     const today = todayStr();
     let doneDays = 0;
     let doneChaps = 0;
-    PLAN.forEach((p) => {
+    plan.forEach((p) => {
       if (isChecked(p.day)) {
         doneDays++;
         doneChaps += p.ch;
@@ -532,7 +595,7 @@
     document.getElementById("chapText").textContent = `${doneChaps} / 260장 완료 (${Math.round((doneChaps / 260) * 100)}%)`;
     document.getElementById("remainText").textContent = doneDays >= 33 ? "완독 축하해요! 🎉" : `${33 - doneDays}일 남음`;
 
-    const todayItem = PLAN.find((p) => p.date === today) || PLAN.find((p) => !isChecked(p.day)) || PLAN[PLAN.length - 1];
+    const todayItem = plan.find((p) => p.date === today) || plan.find((p) => !isChecked(p.day)) || plan[plan.length - 1];
     const todayDone = isChecked(todayItem.day);
     document.getElementById("todayBadge").textContent = todayItem.date === today ? "오늘 읽을 말씀" : "다음 읽을 말씀";
     document.getElementById("todayDayLabel").textContent = `${todayItem.day}일차 · ${todayItem.label}`;
@@ -545,7 +608,7 @@
       render();
     };
 
-    const missedItems = PLAN.filter((p) => p.date < today && !isChecked(p.day));
+    const missedItems = plan.filter((p) => p.date < today && !isChecked(p.day));
     const missedBox = document.getElementById("missedBox");
     const missedListEl = document.getElementById("missedList");
     if (missedItems.length > 0) {
@@ -584,7 +647,7 @@
 
     const list = document.getElementById("dayList");
     list.innerHTML = "";
-    PLAN.forEach((p) => {
+    plan.forEach((p) => {
       const checked = isChecked(p.day);
       const isToday = p.date === today;
       const isMissed = p.date < today && !checked;
@@ -633,10 +696,19 @@
 
   document.getElementById("catchUpBtn").addEventListener("click", () => {
     const today = todayStr();
-    PLAN.forEach((p) => {
+    const plan = buildPlan();
+    plan.forEach((p) => {
       if (p.date < today) setChecked(p.day, true);
     });
     render();
+  });
+
+  document.getElementById("startDateInput").addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      localStorage.setItem(START_KEY, val);
+      render();
+    }
   });
 
   render();
