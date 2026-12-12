@@ -885,6 +885,7 @@
     const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
     const ntTotal = NT_BOOKS.reduce((s, b) => s + b.total, 0);
     const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
+    document.getElementById("resetStartBtn").style.display = (customStart || customAnchor || otRead > 0 || ntRead > 0) ? "inline-block" : "none";
     const allTotal = otTotal + ntTotal;
     const allRead = otRead + ntRead;
 
@@ -1250,9 +1251,12 @@
   document.getElementById("resetStartBtn").addEventListener("click", () => {
     localStorage.removeItem(CUSTOM_START_KEY);
     localStorage.removeItem(CUSTOM_ANCHOR_KEY);
+    localStorage.removeItem("last_ot_date");
+    localStorage.removeItem("last_nt_date");
     OT_BOOKS.concat(NT_BOOKS).forEach((b) => {
       localStorage.removeItem("book_" + b.id);
       localStorage.removeItem("prev_" + b.id);
+      localStorage.removeItem("prev_anchor_" + b.id);
     });
     renderAll();
   });
