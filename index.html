@@ -776,12 +776,65 @@
     return (n >= 1 && n <= 5) ? n : 1;
   }
 
+  function readFromIndex(books, startCumIdx) {
+    let acc = 0, total = 0, started = false;
+    for (const b of books) {
+      if (!started && acc + b.total >= startCumIdx) {
+        started = true;
+        const offsetInBook = Math.max(0, startCumIdx - acc - 1);
+        total += Math.max(0, getBookRead(b) - offsetInBook);
+      } else if (started) {
+        total += getBookRead(b);
+      }
+      acc += b.total;
+    }
+    return total;
+  }
+
+  function setReadFromIndex(books, startCumIdx, count) {
+    let acc = 0, rem = Math.max(0, count), started = false;
+    for (const b of books) {
+      if (!started && acc + b.total >= startCumIdx) {
+        started = true;
+        const offsetInBook = Math.max(0, startCumIdx - acc - 1);
+        const take = Math.min(b.total - offsetInBook, rem);
+        setBookRead(b, offsetInBook + take);
+        rem -= take;
+      } else if (started) {
+        const take = Math.min(b.total, rem);
+        setBookRead(b, take);
+        rem -= take;
+      }
+      acc += b.total;
+    }
+  }
+
+  function firstUnreadFromIndex(books, startCumIdx) {
+    let acc = 0, started = false;
+    for (const b of books) {
+      if (!started && acc + b.total >= startCumIdx) {
+        started = true;
+        const offsetInBook = Math.max(0, startCumIdx - acc - 1);
+        const r = Math.max(getBookRead(b), offsetInBook);
+        if (r < b.total) return acc + r + 1;
+      } else if (started) {
+        const r = getBookRead(b);
+        if (r < b.total) return acc + r + 1;
+      }
+      acc += b.total;
+    }
+    return acc;
+  }
+
   function syncRanges(otStart, ntStart, otPace, ntPace) {
+    const customAnchor = getCustomAnchor();
+    const otBase = customAnchor ? customAnchor.ot : 1;
+    const ntBase = customAnchor ? customAnchor.nt : 1;
     if (localStorage.getItem("last_ot_date") !== todayStr()) {
-      otStart = Math.max(otStart, firstUnreadCumulative(OT_BOOKS));
+      otStart = Math.max(otStart, firstUnreadFromIndex(OT_BOOKS, otBase));
     }
     if (localStorage.getItem("last_nt_date") !== todayStr()) {
-      ntStart = Math.max(ntStart, firstUnreadCumulative(NT_BOOKS));
+      ntStart = Math.max(ntStart, firstUnreadFromIndex(NT_BOOKS, ntBase));
     }
     return {
       otStart,
@@ -789,7 +842,9 @@
       ntStart,
       ntEnd: ntStart + ntPace - 1,
       otPace,
-      ntPace
+      ntPace,
+      otBase,
+      ntBase
     };
   }
 
@@ -906,7 +961,9 @@
 
     // OT Card (stays on today's scheduled message!)
     const otBookRead = getBookRead(otSched.book);
-    const otDoneToday = otRead >= ranges.otEnd;
+    const otSinceBase = readFromIndex(OT_BOOKS, ranges.otBase);
+    const otTargetSinceBase = ranges.otEnd - ranges.otBase + 1;
+    const otDoneToday = otSinceBase >= otTargetSinceBase;
     document.getElementById("otNowTitle").textContent = otRangeTitle;
     const otLeft = otSched.book.total - otBookRead;
     document.getElementById("otNowMeta").textContent = `${otBookRead} / ${otSched.book.total}편 완료` + (otLeft > 0 && otLeft <= 5 ? ` · 완독까지 ${otLeft}편!` : "");
@@ -919,11 +976,11 @@
       : `${otRangeTitle} 읽음 체크`;
 
     // OT Missed check
-    const otPrevTarget = Math.max(0, ranges.otStart - 1);
-    const otMissed = Math.max(0, otPrevTarget - otRead);
+    const otPrevTargetSinceBase = Math.max(0, ranges.otStart - ranges.otBase);
+    const otMissed = Math.max(0, otPrevTargetSinceBase - otSinceBase);
     const otMissedBox = document.getElementById("otMissedBox");
     if (otMissed > 0) {
-      const nextOt = findByCumulativeIndex(OT_BOOKS, otRead + 1);
+      const nextOt = findByCumulativeIndex(OT_BOOKS, ranges.otBase + otSinceBase);
       document.getElementById("otMissedText").textContent = `밀린 ${otMissed}편 · ${nextOt.book.name} ${nextOt.msg}번`;
       otMissedBox.classList.add("show");
     } else {
@@ -932,7 +989,9 @@
 
     // NT Card (stays on today's scheduled message!)
     const ntBookRead = getBookRead(ntSched.book);
-    const ntDoneToday = ntRead >= ranges.ntEnd;
+    const ntSinceBase = readFromIndex(NT_BOOKS, ranges.ntBase);
+    const ntTargetSinceBase = ranges.ntEnd - ranges.ntBase + 1;
+    const ntDoneToday = ntSinceBase >= ntTargetSinceBase;
     document.getElementById("ntNowTitle").textContent = ntRangeTitle;
     const ntLeft = ntSched.book.total - ntBookRead;
     document.getElementById("ntNowMeta").textContent = `${ntBookRead} / ${ntSched.book.total}편 완료` + (ntLeft > 0 && ntLeft <= 5 ? ` · 완독까지 ${ntLeft}편!` : "");
@@ -945,11 +1004,11 @@
       : `${ntRangeTitle} 읽음 체크`;
 
     // NT Missed check
-    const ntPrevTarget = Math.max(0, ranges.ntStart - 1);
-    const ntMissed = Math.max(0, ntPrevTarget - ntRead);
+    const ntPrevTargetSinceBase = Math.max(0, ranges.ntStart - ranges.ntBase);
+    const ntMissed = Math.max(0, ntPrevTargetSinceBase - ntSinceBase);
     const ntMissedBox = document.getElementById("ntMissedBox");
     if (ntMissed > 0) {
-      const nextNt = findByCumulativeIndex(NT_BOOKS, ntRead + 1);
+      const nextNt = findByCumulativeIndex(NT_BOOKS, ranges.ntBase + ntSinceBase);
       document.getElementById("ntMissedText").textContent = `밀린 ${ntMissed}편 · ${nextNt.book.name} ${nextNt.msg}번`;
       ntMissedBox.classList.add("show");
     } else {
@@ -1170,11 +1229,13 @@
 
   document.getElementById("otToggleBtn").addEventListener("click", () => {
     const ranges = getScheduleRanges();
-    const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
-    if (otRead >= ranges.otEnd) {
-      setCumulativeRead(OT_BOOKS, ranges.otStart - 1);
+    const otSinceBase = readFromIndex(OT_BOOKS, ranges.otBase);
+    const target = ranges.otEnd - ranges.otBase + 1;
+    if (otSinceBase >= target) {
+      setReadFromIndex(OT_BOOKS, ranges.otBase, Math.max(0, ranges.otStart - ranges.otBase));
+      localStorage.removeItem("last_ot_date");
     } else {
-      setCumulativeRead(OT_BOOKS, ranges.otEnd);
+      setReadFromIndex(OT_BOOKS, ranges.otBase, target);
       localStorage.setItem("last_ot_date", todayStr());
     }
     renderAll();
@@ -1182,39 +1243,41 @@
 
   document.getElementById("ntToggleBtn").addEventListener("click", () => {
     const ranges = getScheduleRanges();
-    const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
-    if (ntRead >= ranges.ntEnd) {
-      setCumulativeRead(NT_BOOKS, ranges.ntStart - 1);
+    const ntSinceBase = readFromIndex(NT_BOOKS, ranges.ntBase);
+    const target = ranges.ntEnd - ranges.ntBase + 1;
+    if (ntSinceBase >= target) {
+      setReadFromIndex(NT_BOOKS, ranges.ntBase, Math.max(0, ranges.ntStart - ranges.ntBase));
+      localStorage.removeItem("last_nt_date");
     } else {
-      setCumulativeRead(NT_BOOKS, ranges.ntEnd);
+      setReadFromIndex(NT_BOOKS, ranges.ntBase, target);
       localStorage.setItem("last_nt_date", todayStr());
     }
     renderAll();
   });
 
   document.getElementById("otMissedBtn").addEventListener("click", () => {
-    const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
-    const nextOt = findByCumulativeIndex(OT_BOOKS, otRead + 1);
-    setBookRead(nextOt.book, nextOt.msg);
+    const ranges = getScheduleRanges();
+    const otSinceBase = readFromIndex(OT_BOOKS, ranges.otBase);
+    setReadFromIndex(OT_BOOKS, ranges.otBase, otSinceBase + 1);
     renderAll();
   });
 
   document.getElementById("otMissedAllBtn").addEventListener("click", () => {
     const ranges = getScheduleRanges();
-    setCumulativeRead(OT_BOOKS, Math.max(0, ranges.otStart - 1));
+    setReadFromIndex(OT_BOOKS, ranges.otBase, Math.max(0, ranges.otStart - ranges.otBase));
     renderAll();
   });
 
   document.getElementById("ntMissedBtn").addEventListener("click", () => {
-    const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
-    const nextNt = findByCumulativeIndex(NT_BOOKS, ntRead + 1);
-    setBookRead(nextNt.book, nextNt.msg);
+    const ranges = getScheduleRanges();
+    const ntSinceBase = readFromIndex(NT_BOOKS, ranges.ntBase);
+    setReadFromIndex(NT_BOOKS, ranges.ntBase, ntSinceBase + 1);
     renderAll();
   });
 
   document.getElementById("ntMissedAllBtn").addEventListener("click", () => {
     const ranges = getScheduleRanges();
-    setCumulativeRead(NT_BOOKS, Math.max(0, ranges.ntStart - 1));
+    setReadFromIndex(NT_BOOKS, ranges.ntBase, Math.max(0, ranges.ntStart - ranges.ntBase));
     renderAll();
   });
 
@@ -1293,16 +1356,20 @@
 
   document.getElementById("applyAnchorBtn").addEventListener("click", () => {
     const otBookId = document.getElementById("anchorOtBook").value;
-    const otMsg = parseInt(document.getElementById("anchorOtMsg").value || "1", 10);
+    const otMsg = Math.max(1, parseInt(document.getElementById("anchorOtMsg").value || "1", 10) || 1);
     const ntBookId = document.getElementById("anchorNtBook").value;
-    const ntMsg = parseInt(document.getElementById("anchorNtMsg").value || "1", 10);
-    const otIdx = toCumulativeIndex(OT_BOOKS, otBookId, isNaN(otMsg) ? 1 : otMsg);
-    const ntIdx = toCumulativeIndex(NT_BOOKS, ntBookId, isNaN(ntMsg) ? 1 : ntMsg);
+    const ntMsg = Math.max(1, parseInt(document.getElementById("anchorNtMsg").value || "1", 10) || 1);
+    const otIdx = toCumulativeIndex(OT_BOOKS, otBookId, otMsg);
+    const ntIdx = toCumulativeIndex(NT_BOOKS, ntBookId, ntMsg);
 
     localStorage.removeItem(CUSTOM_START_KEY);
+    localStorage.removeItem("last_ot_date");
+    localStorage.removeItem("last_nt_date");
     localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({ date: todayStr(), ot: otIdx, nt: ntIdx }));
-    setCumulativeRead(OT_BOOKS, Math.max(0, otIdx - 1));
-    setCumulativeRead(NT_BOOKS, Math.max(0, ntIdx - 1));
+    const otBookObj = OT_BOOKS.find((b) => b.id === otBookId);
+    const ntBookObj = NT_BOOKS.find((b) => b.id === ntBookId);
+    if (otBookObj && otMsg > 1) setBookRead(otBookObj, Math.max(getBookRead(otBookObj), otMsg - 1));
+    if (ntBookObj && ntMsg > 1) setBookRead(ntBookObj, Math.max(getBookRead(ntBookObj), ntMsg - 1));
     document.getElementById("anchorPanel").classList.add("hidden");
     renderAll();
   });
