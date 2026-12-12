@@ -6,31 +6,31 @@
 <title>아침 첫 말씀</title>
 <style>
   :root {
-    --bg: #FAF7F2;
+    --bg: #FFF7F8;
     --surface: #FFFFFF;
-    --surface-soft: #F3EDE3;
-    --ink: #231F1B;
-    --ink-muted: #766D63;
-    --accent: #8B5E34;
-    --accent-soft: #EFE4D6;
-    --sage: #3F6A4E;
-    --sage-soft: #E5EFE8;
-    --border: rgba(35, 31, 27, 0.10);
-    --shadow: 0 10px 30px rgba(35, 31, 27, 0.06);
+    --surface-soft: #FDEEEF;
+    --ink: #342327;
+    --ink-muted: #846A70;
+    --accent: #D67489;
+    --accent-soft: #FCE5EA;
+    --sage: #C05C73;
+    --sage-soft: #FBECEF;
+    --border: rgba(214, 116, 137, 0.16);
+    --shadow: 0 10px 30px rgba(214, 116, 137, 0.08);
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151412;
-      --surface: #1F1D1A;
-      --surface-soft: #282520;
-      --ink: #EFEAE1;
-      --ink-muted: #9E9589;
-      --accent: #CFA072;
-      --accent-soft: rgba(207, 160, 114, 0.14);
-      --sage: #7AB48C;
-      --sage-soft: rgba(122, 180, 140, 0.14);
-      --border: rgba(239, 234, 225, 0.10);
+      --bg: #181315;
+      --surface: #221B1E;
+      --surface-soft: #2D2327;
+      --ink: #F5EAEC;
+      --ink-muted: #B0979D;
+      --accent: #EA9AA9;
+      --accent-soft: rgba(234, 154, 169, 0.16);
+      --sage: #F2B0BD;
+      --sage-soft: rgba(242, 176, 189, 0.16);
+      --border: rgba(245, 234, 236, 0.10);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
   }
@@ -714,11 +714,40 @@
 
   document.getElementById("randomBtn").addEventListener("click", pickNextRandom);
 
-  // Prayer timer (3, 5, 10, 15 min)
+  // Prayer timer (3, 5, 10, 15 min) + gentle chime
   let selectedMin = parseInt(localStorage.getItem("morning_prayer_min") || "5", 10);
   if (![3, 5, 10, 15].includes(selectedMin)) selectedMin = 5;
   let timerSeconds = selectedMin * 60;
   let timerId = null;
+  let audioCtx = null;
+
+  function unlockAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playChime() {
+    if (!audioCtx) return;
+    try {
+      const notes = [523.25, 659.25, 783.99];
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.28);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.28 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.28 + 1.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.28);
+        osc.stop(now + i * 0.28 + 1.45);
+      });
+    } catch (e) {}
+  }
 
   function formatClock(sec) {
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -769,6 +798,7 @@
   });
 
   document.getElementById("timerBtn").addEventListener("click", () => {
+    unlockAudio();
     if (timerId !== null) {
       clearInterval(timerId);
       timerId = null;
@@ -785,6 +815,7 @@
         timerSeconds = 0;
         clearInterval(timerId);
         timerId = null;
+        playChime();
         updateTimerUI("finished");
       } else {
         document.getElementById("timerClock").textContent = formatClock(timerSeconds);
