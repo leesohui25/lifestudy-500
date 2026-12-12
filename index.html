@@ -1077,7 +1077,7 @@
           localStorage.removeItem(CUSTOM_START_KEY);
           localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
             date: todayStr(),
-            ot: firstUnreadCumulative(OT_BOOKS),
+            ot: firstUnreadFromIndex(OT_BOOKS, ranges.otBase),
             nt: ranges.ntStart
           }));
         } else if (cls === "nt" && localStorage.getItem("last_nt_date") !== todayStr()) {
@@ -1085,7 +1085,7 @@
           localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
             date: todayStr(),
             ot: ranges.otStart,
-            nt: firstUnreadCumulative(NT_BOOKS)
+            nt: firstUnreadFromIndex(NT_BOOKS, ranges.ntBase)
           }));
         }
         renderAll();
@@ -1102,7 +1102,7 @@
           localStorage.removeItem(CUSTOM_START_KEY);
           localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
             date: todayStr(),
-            ot: firstUnreadCumulative(OT_BOOKS),
+            ot: firstUnreadFromIndex(OT_BOOKS, ranges.otBase),
             nt: ranges.ntStart
           }));
         } else if (cls === "nt" && localStorage.getItem("last_nt_date") !== todayStr()) {
@@ -1110,7 +1110,7 @@
           localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
             date: todayStr(),
             ot: ranges.otStart,
-            nt: firstUnreadCumulative(NT_BOOKS)
+            nt: firstUnreadFromIndex(NT_BOOKS, ranges.ntBase)
           }));
         }
         renderAll();
@@ -1148,7 +1148,7 @@
           setBookRead(b, b.total);
           const ranges = getScheduleRanges();
           if (cls === "ot") {
-            const nextOt = firstUnreadCumulative(OT_BOOKS);
+            const nextOt = firstUnreadFromIndex(OT_BOOKS, ranges.otBase);
             if (ranges.otStart < nextOt) {
               localStorage.removeItem(CUSTOM_START_KEY);
               localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
@@ -1158,7 +1158,7 @@
               }));
             }
           } else {
-            const nextNt = firstUnreadCumulative(NT_BOOKS);
+            const nextNt = firstUnreadFromIndex(NT_BOOKS, ranges.ntBase);
             if (ranges.ntStart < nextNt) {
               localStorage.removeItem(CUSTOM_START_KEY);
               localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
