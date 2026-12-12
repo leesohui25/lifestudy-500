@@ -678,8 +678,8 @@
 <script>
 (function () {
   const OT_BOOKS = [
-    { id: "gen", name: "창세기", total: 120, init: 120 },
-    { id: "exo", name: "출애굽기", total: 185, init: 37 },
+    { id: "gen", name: "창세기", total: 120, init: 0 },
+    { id: "exo", name: "출애굽기", total: 185, init: 0 },
     { id: "lev", name: "레위기", total: 64, init: 0 },
     { id: "num", name: "민수기", total: 53, init: 0 },
     { id: "deu", name: "신명기", total: 30, init: 0 },
@@ -701,9 +701,9 @@
   ];
 
   const NT_BOOKS = [
-    { id: "mat", name: "마태복음", total: 72, init: 72 },
-    { id: "mrk", name: "마가복음", total: 70, init: 70 },
-    { id: "luk", name: "누가복음", total: 79, init: 75 },
+    { id: "mat", name: "마태복음", total: 72, init: 0 },
+    { id: "mrk", name: "마가복음", total: 70, init: 0 },
+    { id: "luk", name: "누가복음", total: 79, init: 0 },
     { id: "jhn", name: "요한복음", total: 51, init: 0 },
     { id: "act", name: "사도행전", total: 72, init: 0 },
     { id: "rom", name: "로마서", total: 69, init: 0 },
@@ -725,10 +725,9 @@
   ];
 
   const MILESTONES = [500, 750, 1000, 1500, 1750, 1984];
-  // 2026-12-12 anchor: OT = 출애굽기 38번 (120+38 = 158), NT = 누가복음 76번 (72+70+76 = 218)
-  const ANCHOR_DATE = new Date(2026, 11, 12);
-  const ANCHOR_OT_INDEX = 158;
-  const ANCHOR_NT_INDEX = 218;
+  const ANCHOR_DATE = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+  const ANCHOR_OT_INDEX = 1;
+  const ANCHOR_NT_INDEX = 1;
 
   function todayStr() {
     const d = new Date();
@@ -1180,6 +1179,10 @@
   document.getElementById("resetStartBtn").addEventListener("click", () => {
     localStorage.removeItem(CUSTOM_START_KEY);
     localStorage.removeItem(CUSTOM_ANCHOR_KEY);
+    OT_BOOKS.concat(NT_BOOKS).forEach((b) => {
+      localStorage.removeItem("book_" + b.id);
+      localStorage.removeItem("prev_" + b.id);
+    });
     renderAll();
   });
 
