@@ -449,6 +449,44 @@
     word-break: keep-all;
   }
 
+  .start-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .start-date-input {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .reset-start-btn {
+    appearance: none;
+    border: none;
+    background: var(--accent-soft, #EAF4EE);
+    color: var(--emerald, #008B3B);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   .hidden { display: none; }
 </style>
 </head>
@@ -457,6 +495,11 @@
   <header class="header">
     <span class="date-sub" id="todayLabel"></span>
     <h1 class="title">500 라이프 스타디 진도표</h1>
+    <div class="start-row">
+      <span>내 시작일</span>
+      <input type="date" id="customStartInput" class="start-date-input" aria-label="내 시작일 설정">
+      <button type="button" id="resetStartBtn" class="reset-start-btn" style="display: none;">기본값</button>
+    </div>
   </header>
 
   <section class="milestone-card">
@@ -599,10 +642,29 @@
     return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
   }
 
-  function getDayOffset() {
+  const CUSTOM_START_KEY = "ls_custom_start_date";
+
+  function getCustomStartDate() {
+    const saved = localStorage.getItem(CUSTOM_START_KEY);
+    return (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) ? saved : null;
+  }
+
+  function getScheduleTargets() {
     const now = new Date();
     const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.round((todayLocal - ANCHOR_DATE) / 86400000);
+    const custom = getCustomStartDate();
+    if (custom) {
+      const [sy, sm, sd] = custom.split("-").map(Number);
+      const startLocal = new Date(sy, sm - 1, sd);
+      const diff = Math.round((todayLocal - startLocal) / 86400000);
+      const dayIdx = Math.max(1, diff + 1);
+      return { otTarget: dayIdx, ntTarget: dayIdx };
+    }
+    const offset = Math.round((todayLocal - ANCHOR_DATE) / 86400000);
+    return {
+      otTarget: Math.max(1, ANCHOR_OT_INDEX + offset),
+      ntTarget: Math.max(1, ANCHOR_NT_INDEX + offset)
+    };
   }
 
   function findByCumulativeIndex(books, targetIdx) {
@@ -619,9 +681,10 @@
 
   function getBookRead(book) {
     const saved = localStorage.getItem("book_" + book.id);
-    if (saved === null) return book.init;
+    const fallback = getCustomStartDate() ? 0 : book.init;
+    if (saved === null) return fallback;
     const n = parseInt(saved, 10);
-    return isNaN(n) ? book.init : Math.max(0, Math.min(book.total, n));
+    return isNaN(n) ? fallback : Math.max(0, Math.min(book.total, n));
   }
 
   function setBookRead(book, val) {
@@ -631,6 +694,9 @@
 
   function renderAll() {
     document.getElementById("todayLabel").textContent = formatKoreanDate(new Date());
+    const customStart = getCustomStartDate();
+    document.getElementById("customStartInput").value = customStart || "";
+    document.getElementById("resetStartBtn").style.display = customStart ? "inline-block" : "none";
 
     const otTotal = OT_BOOKS.reduce((s, b) => s + b.total, 0);
     const otRead = OT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
@@ -649,9 +715,9 @@
     document.getElementById("totalReadText").textContent = `전체 ${allTotal.toLocaleString()}편 중 ${allRead.toLocaleString()}편 완료 (${pctAll}%)`;
     document.getElementById("remainText").textContent = allRead >= allTotal ? "완독!" : `${target}편까지 ${target - allRead}편`;
 
-    const offset = getDayOffset();
-    const otSched = findByCumulativeIndex(OT_BOOKS, ANCHOR_OT_INDEX + offset);
-    const ntSched = findByCumulativeIndex(NT_BOOKS, ANCHOR_NT_INDEX + offset);
+    const { otTarget, ntTarget } = getScheduleTargets();
+    const otSched = findByCumulativeIndex(OT_BOOKS, otTarget);
+    const ntSched = findByCumulativeIndex(NT_BOOKS, ntTarget);
 
     // OT Card (stays on today's scheduled message!)
     const otBookRead = getBookRead(otSched.book);
@@ -668,7 +734,7 @@
       : `${otSched.book.name} ${otSched.msg}번 읽음 체크`;
 
     // OT Missed check
-    const otPrevTarget = Math.max(0, ANCHOR_OT_INDEX + offset - 1);
+    const otPrevTarget = Math.max(0, otTarget - 1);
     const otMissed = Math.max(0, otPrevTarget - otRead);
     const otMissedBox = document.getElementById("otMissedBox");
     if (otMissed > 0) {
@@ -694,7 +760,7 @@
       : `${ntSched.book.name} ${ntSched.msg}번 읽음 체크`;
 
     // NT Missed check
-    const ntPrevTarget = Math.max(0, ANCHOR_NT_INDEX + offset - 1);
+    const ntPrevTarget = Math.max(0, ntTarget - 1);
     const ntMissed = Math.max(0, ntPrevTarget - ntRead);
     const ntMissedBox = document.getElementById("ntMissedBox");
     if (ntMissed > 0) {
@@ -820,7 +886,7 @@
   }
 
   document.getElementById("otToggleBtn").addEventListener("click", () => {
-    const otSched = findByCumulativeIndex(OT_BOOKS, ANCHOR_OT_INDEX + getDayOffset());
+    const otSched = findByCumulativeIndex(OT_BOOKS, getScheduleTargets().otTarget);
     const cur = getBookRead(otSched.book);
     if (cur >= otSched.msg) {
       setBookRead(otSched.book, otSched.msg - 1);
@@ -832,7 +898,7 @@
   });
 
   document.getElementById("ntToggleBtn").addEventListener("click", () => {
-    const ntSched = findByCumulativeIndex(NT_BOOKS, ANCHOR_NT_INDEX + getDayOffset());
+    const ntSched = findByCumulativeIndex(NT_BOOKS, getScheduleTargets().ntTarget);
     const cur = getBookRead(ntSched.book);
     if (cur >= ntSched.msg) {
       setBookRead(ntSched.book, ntSched.msg - 1);
@@ -876,6 +942,19 @@
     localStorage.setItem(key, text);
     input.value = "";
     renderNotes();
+  });
+
+  document.getElementById("customStartInput").addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      localStorage.setItem(CUSTOM_START_KEY, val);
+      renderAll();
+    }
+  });
+
+  document.getElementById("resetStartBtn").addEventListener("click", () => {
+    localStorage.removeItem(CUSTOM_START_KEY);
+    renderAll();
   });
 
   renderAll();
