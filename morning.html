@@ -223,7 +223,7 @@
     color: var(--accent);
     vertical-align: super;
     line-height: 0;
-    margin-left: 1px;
+    margin-right: 1px;
   }
 
   .footnote-box.pulse {
@@ -681,11 +681,11 @@
       if (m) {
         const span = document.createElement("span");
         span.className = "fn-mark";
-        span.appendChild(document.createTextNode(m[1]));
         const sup = document.createElement("sup");
         sup.className = "fn-sup";
         sup.textContent = m[2];
         span.appendChild(sup);
+        span.appendChild(document.createTextNode(m[1]));
         span.addEventListener("click", () => {
           const box = document.querySelector(".footnote-box");
           if (box) {
