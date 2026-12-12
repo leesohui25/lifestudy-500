@@ -776,6 +776,23 @@
     return (n >= 1 && n <= 5) ? n : 1;
   }
 
+  function syncRanges(otStart, ntStart, otPace, ntPace) {
+    if (localStorage.getItem("last_ot_date") !== todayStr()) {
+      otStart = Math.max(otStart, firstUnreadCumulative(OT_BOOKS));
+    }
+    if (localStorage.getItem("last_nt_date") !== todayStr()) {
+      ntStart = Math.max(ntStart, firstUnreadCumulative(NT_BOOKS));
+    }
+    return {
+      otStart,
+      otEnd: otStart + otPace - 1,
+      ntStart,
+      ntEnd: ntStart + ntPace - 1,
+      otPace,
+      ntPace
+    };
+  }
+
   function getScheduleRanges() {
     const now = new Date();
     const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -790,41 +807,20 @@
       const offset = Math.max(0, Math.round((todayLocal - anchorLocal) / 86400000));
       const otStart = Math.max(1, customAnchor.ot + offset * otPace);
       const ntStart = Math.max(1, customAnchor.nt + offset * ntPace);
-      return {
-        otStart,
-        otEnd: otStart + otPace - 1,
-        ntStart,
-        ntEnd: ntStart + ntPace - 1,
-        otPace,
-        ntPace
-      };
+      return syncRanges(otStart, ntStart, otPace, ntPace);
     }
 
     if (custom) {
       const [sy, sm, sd] = custom.split("-").map(Number);
       const startLocal = new Date(sy, sm - 1, sd);
       const diff = Math.max(0, Math.round((todayLocal - startLocal) / 86400000));
-      return {
-        otStart: diff * otPace + 1,
-        otEnd: (diff + 1) * otPace,
-        ntStart: diff * ntPace + 1,
-        ntEnd: (diff + 1) * ntPace,
-        otPace,
-        ntPace
-      };
+      return syncRanges(diff * otPace + 1, diff * ntPace + 1, otPace, ntPace);
     }
 
     const offset = Math.round((todayLocal - ANCHOR_DATE) / 86400000);
     const otStart = Math.max(1, ANCHOR_OT_INDEX + offset * otPace);
     const ntStart = Math.max(1, ANCHOR_NT_INDEX + offset * ntPace);
-    return {
-      otStart,
-      otEnd: otStart + otPace - 1,
-      ntStart,
-      ntEnd: ntStart + ntPace - 1,
-      otPace,
-      ntPace
-    };
+    return syncRanges(otStart, ntStart, otPace, ntPace);
   }
 
   function formatRangeTitle(books, startIdx, endIdx) {
@@ -837,6 +833,16 @@
       return `${s.book.name} ${s.msg}~${e.msg}번`;
     }
     return `${s.book.name} ${s.msg}번 ~ ${e.book.name} ${e.msg}번`;
+  }
+
+  function firstUnreadCumulative(books) {
+    let acc = 0;
+    for (const b of books) {
+      const r = getBookRead(b);
+      if (r < b.total) return acc + r + 1;
+      acc += b.total;
+    }
+    return acc;
   }
 
   function findByCumulativeIndex(books, targetIdx) {
@@ -1006,6 +1012,22 @@
       minusBtn.textContent = "-1";
       minusBtn.addEventListener("click", () => {
         setBookRead(b, read - 1);
+        const ranges = getScheduleRanges();
+        if (cls === "ot" && localStorage.getItem("last_ot_date") !== todayStr()) {
+          localStorage.removeItem(CUSTOM_START_KEY);
+          localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+            date: todayStr(),
+            ot: firstUnreadCumulative(OT_BOOKS),
+            nt: ranges.ntStart
+          }));
+        } else if (cls === "nt" && localStorage.getItem("last_nt_date") !== todayStr()) {
+          localStorage.removeItem(CUSTOM_START_KEY);
+          localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+            date: todayStr(),
+            ot: ranges.otStart,
+            nt: firstUnreadCumulative(NT_BOOKS)
+          }));
+        }
         renderAll();
       });
 
@@ -1015,6 +1037,22 @@
       plusBtn.textContent = "+1";
       plusBtn.addEventListener("click", () => {
         setBookRead(b, read + 1);
+        const ranges = getScheduleRanges();
+        if (cls === "ot" && localStorage.getItem("last_ot_date") !== todayStr()) {
+          localStorage.removeItem(CUSTOM_START_KEY);
+          localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+            date: todayStr(),
+            ot: firstUnreadCumulative(OT_BOOKS),
+            nt: ranges.ntStart
+          }));
+        } else if (cls === "nt" && localStorage.getItem("last_nt_date") !== todayStr()) {
+          localStorage.removeItem(CUSTOM_START_KEY);
+          localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
+            date: todayStr(),
+            ot: ranges.otStart,
+            nt: firstUnreadCumulative(NT_BOOKS)
+          }));
+        }
         renderAll();
       });
 
@@ -1050,23 +1088,23 @@
           setBookRead(b, b.total);
           const ranges = getScheduleRanges();
           if (cls === "ot") {
-            const newOtRead = OT_BOOKS.reduce((s, x) => s + getBookRead(x), 0);
-            if (ranges.otStart <= newOtRead) {
+            const nextOt = firstUnreadCumulative(OT_BOOKS);
+            if (ranges.otStart < nextOt) {
               localStorage.removeItem(CUSTOM_START_KEY);
               localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
                 date: todayStr(),
-                ot: Math.min(1984, newOtRead + 1),
+                ot: Math.min(867, nextOt),
                 nt: ranges.ntStart
               }));
             }
           } else {
-            const newNtRead = NT_BOOKS.reduce((s, x) => s + getBookRead(x), 0);
-            if (ranges.ntStart <= newNtRead) {
+            const nextNt = firstUnreadCumulative(NT_BOOKS);
+            if (ranges.ntStart < nextNt) {
               localStorage.removeItem(CUSTOM_START_KEY);
               localStorage.setItem(CUSTOM_ANCHOR_KEY, JSON.stringify({
                 date: todayStr(),
                 ot: ranges.otStart,
-                nt: Math.min(1984, newNtRead + 1)
+                nt: Math.min(1117, nextNt)
               }));
             }
           }

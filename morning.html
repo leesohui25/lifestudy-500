@@ -208,6 +208,7 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--accent);
+    text-align: center;
     user-select: text;
     -webkit-user-select: text;
   }
@@ -335,9 +336,8 @@
   }
 
   .card-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    display: flex;
+    justify-content: center;
   }
 
   .save-btn {
@@ -652,8 +652,7 @@
   </header>
 
   <article class="verse-card">
-    <div class="verse-top">
-      <span class="topic-badge">회복역 성경</span>
+    <div class="verse-top" style="justify-content:flex-end;">
       <span class="verse-counter" id="verseCounter">1 / 15</span>
     </div>
 
@@ -672,7 +671,7 @@
     <div class="crossref-panel" id="crossrefPanel"></div>
 
     <div class="card-actions">
-      <button type="button" class="save-btn" id="saveBtn" style="flex:1;">🔖 기억해 두기</button>
+      <button type="button" class="save-btn" id="saveBtn" style="padding:11px 24px;">🔖 기억해 두기</button>
     </div>
 
     <div class="memo-box" id="memoBox">
