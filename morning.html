@@ -672,8 +672,7 @@
     <div class="crossref-panel" id="crossrefPanel"></div>
 
     <div class="card-actions">
-      <button type="button" class="save-btn" id="saveBtn">🔖 기억해 두기</button>
-      <button type="button" class="primary-btn" id="randomBtn">다음 말씀 보기</button>
+      <button type="button" class="save-btn" id="saveBtn" style="flex:1;">🔖 기억해 두기</button>
     </div>
 
     <div class="memo-box" id="memoBox">
@@ -3113,8 +3112,6 @@
     crossrefOpen = !crossrefOpen;
     render();
   });
-
-  document.getElementById("randomBtn").addEventListener("click", pickNextRandom);
 
   document.getElementById("saveBtn").addEventListener("click", () => {
     const v = currentList[currentIdx];
