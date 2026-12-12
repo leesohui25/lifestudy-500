@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>신약성경 읽기표 (33일 완독)</title>
+<style>
+  :root {
+    --bg: #F7FAFF;
+    --surface: #FFFFFF;
+    --surface-soft: #ECF3FD;
+    --ink: #233044;
+    --ink-muted: #6C7D96;
+    --sage: #6CA4E8;
+    --sage-deep: #4C84C9;
+    --sage-soft: #EEF5FF;
+    --border: rgba(108, 164, 232, 0.22);
+    --shadow: 0 8px 24px rgba(108, 164, 232, 0.10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111620;
+      --surface: #18202E;
+      --surface-soft: #202B3D;
+      --ink: #EBF1FA;
+      --ink-muted: #92A4BE;
+      --sage: #7CB3F2;
+      --sage-deep: #5B95DA;
+      --sage-soft: rgba(124, 179, 242, 0.16);
+      --border: rgba(124, 179, 242, 0.20);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.5;
+    min-height: 100%;
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 6px 0 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .title {
+    margin: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .period-pill {
+    display: inline-block;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+
+  /* Progress Card */
+  .progress-card {
+    background: var(--sage);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .prog-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .prog-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .prog-nums {
+    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: #FFFFFF;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .prog-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Today Hero */
+  .today-card {
+    background: var(--surface);
+    border: 1.5px solid var(--sage);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .today-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .today-badge {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--sage-soft);
+    color: var(--sage-deep);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .today-day {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .today-reading {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0;
+    word-break: keep-all;
+  }
+
+  .today-btn {
+    appearance: none;
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--sage);
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .today-btn.done {
+    background: var(--sage-soft);
+    color: var(--sage-deep);
+    border: 1px solid var(--border);
+  }
+
+  /* Quick helper */
+  .helper-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .bulk-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--sage-deep);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Table list */
+  .day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .day-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .day-row.is-today {
+    border-color: var(--sage);
+    background: var(--sage-soft);
+  }
+
+  .day-row.checked {
+    opacity: 0.72;
+  }
+
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--sage);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #FFFFFF;
+    background: transparent;
+  }
+
+  .day-row.checked .check-box {
+    background: var(--sage);
+  }
+
+  .day-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .day-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .today-dot {
+    font-size: 10px;
+    background: var(--sage);
+    color: #FFFFFF;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .day-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  .day-row.checked .day-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="title-row">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 21C12 21 5 16.5 5 9.5C5 5.5 8 3 12 3C16 3 19 5.5 19 9.5C19 16.5 12 21 12 21Z" stroke="#6CA4E8" stroke-width="1.8" fill="#EEF5FF"/>
+        <path d="M12 3V21" stroke="#6CA4E8" stroke-width="1.5"/>
+      </svg>
+      <h1 class="title">신약성경 읽기표</h1>
+    </div>
+    <span class="period-pill">2026.11.16 – 2026.12.18 · 하루 8장 (마지막 날 4장)</span>
+  </header>
+
+  <section class="progress-card">
+    <div class="prog-top">
+      <span class="prog-title">총 260장 · 33일 완독 목표</span>
+      <span class="prog-nums" id="progNums">0 / 33일</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="progBar" style="width: 0%"></div>
+    </div>
+    <div class="prog-sub">
+      <span id="chapText">0 / 260장 완료</span>
+      <span id="remainText">33일 남음</span>
+    </div>
+  </section>
+
+  <section class="today-card" id="todayCard">
+    <div class="today-top">
+      <span class="today-badge" id="todayBadge">오늘 읽을 말씀</span>
+      <span class="today-day" id="todayDayLabel"></span>
+    </div>
+    <h2 class="today-reading" id="todayReading"></h2>
+    <button type="button" class="today-btn" id="todayBtn">오늘 분량 읽음 체크</button>
+  </section>
+
+  <div class="helper-row">
+    <span class="section-label">전체 33일 일정</span>
+    <button type="button" class="bulk-btn" id="catchUpBtn">오늘 이전까지 모두 체크</button>
+  </div>
+
+  <div class="day-list" id="dayList"></div>
+</div>
+
+<script>
+(function () {
+  const PLAN = [
+    { day: 1,  date: "2026-11-16", label: "11/16 (월)", text: "마태복음 1~8", ch: 8 },
+    { day: 2,  date: "2026-11-17", label: "11/17 (화)", text: "마태복음 9~16", ch: 8 },
+    { day: 3,  date: "2026-11-18", label: "11/18 (수)", text: "마태복음 17~24", ch: 8 },
+    { day: 4,  date: "2026-11-19", label: "11/19 (목)", text: "마태복음 25~28, 마가복음 1~4", ch: 8 },
+    { day: 5,  date: "2026-11-20", label: "11/20 (금)", text: "마가복음 5~12", ch: 8 },
+    { day: 6,  date: "2026-11-21", label: "11/21 (토)", text: "마가복음 13~16, 누가복음 1~4", ch: 8 },
+    { day: 7,  date: "2026-11-22", label: "11/22 (일)", text: "누가복음 5~12", ch: 8 },
+    { day: 8,  date: "2026-11-23", label: "11/23 (월)", text: "누가복음 13~20", ch: 8 },
+    { day: 9,  date: "2026-11-24", label: "11/24 (화)", text: "누가복음 21~24, 요한복음 1~4", ch: 8 },
+    { day: 10, date: "2026-11-25", label: "11/25 (수)", text: "요한복음 5~12", ch: 8 },
+    { day: 11, date: "2026-11-26", label: "11/26 (목)", text: "요한복음 13~20", ch: 8 },
+    { day: 12, date: "2026-11-27", label: "11/27 (금)", text: "요한복음 21, 사도행전 1~7", ch: 8 },
+    { day: 13, date: "2026-11-28", label: "11/28 (토)", text: "사도행전 8~15", ch: 8 },
+    { day: 14, date: "2026-11-29", label: "11/29 (일)", text: "사도행전 16~23", ch: 8 },
+    { day: 15, date: "2026-11-30", label: "11/30 (월)", text: "사도행전 24~28, 로마서 1~3", ch: 8 },
+    { day: 16, date: "2026-12-01", label: "12/01 (화)", text: "로마서 4~11", ch: 8 },
+    { day: 17, date: "2026-12-02", label: "12/02 (수)", text: "로마서 12~16, 고린도전서 1~3", ch: 8 },
+    { day: 18, date: "2026-12-03", label: "12/03 (목)", text: "고린도전서 4~11", ch: 8 },
+    { day: 19, date: "2026-12-04", label: "12/04 (금)", text: "고린도전서 12~16, 고린도후서 1~3", ch: 8 },
+    { day: 20, date: "2026-12-05", label: "12/05 (토)", text: "고린도후서 4~11", ch: 8 },
+    { day: 21, date: "2026-12-06", label: "12/06 (일)", text: "고린도후서 12~13, 갈라디아서 1~6", ch: 8 },
+    { day: 22, date: "2026-12-07", label: "12/07 (월)", text: "에베소서 1~6, 빌립보서 1~2", ch: 8 },
+    { day: 23, date: "2026-12-08", label: "12/08 (화)", text: "빌립보서 3~4, 골로새서 1~4, 데살로니가전서 1~2", ch: 8 },
+    { day: 24, date: "2026-12-09", label: "12/09 (수)", text: "데살로니가전서 3~5, 데살로니가후서 1~3, 디모데전서 1~2", ch: 8 },
+    { day: 25, date: "2026-12-10", label: "12/10 (목)", text: "디모데전서 3~6, 디모데후서 1~4", ch: 8 },
+    { day: 26, date: "2026-12-11", label: "12/11 (금)", text: "디도서 1~3, 빌레몬서 1, 히브리서 1~4", ch: 8 },
+    { day: 27, date: "2026-12-12", label: "12/12 (토)", text: "히브리서 5~12", ch: 8 },
+    { day: 28, date: "2026-12-13", label: "12/13 (일)", text: "히브리서 13, 야고보서 1~5, 베드로전서 1~2", ch: 8 },
+    { day: 29, date: "2026-12-14", label: "12/14 (월)", text: "베드로전서 3~5, 베드로후서 1~3, 요한일서 1~2", ch: 8 },
+    { day: 30, date: "2026-12-15", label: "12/15 (화)", text: "요한일서 3~5, 요한이서 1, 요한삼서 1, 유다서 1, 요한계시록 1~2", ch: 8 },
+    { day: 31, date: "2026-12-16", label: "12/16 (수)", text: "요한계시록 3~10", ch: 8 },
+    { day: 32, date: "2026-12-17", label: "12/17 (목)", text: "요한계시록 11~18", ch: 8 },
+    { day: 33, date: "2026-12-18", label: "12/18 (금)", text: "요한계시록 19~22", ch: 4 }
+  ];
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function isChecked(dayNum) {
+    return localStorage.getItem("nt33_day_" + dayNum) === "1";
+  }
+
+  function setChecked(dayNum, val) {
+    localStorage.setItem("nt33_day_" + dayNum, val ? "1" : "0");
+  }
+
+  function render() {
+    const today = todayStr();
+    let doneDays = 0;
+    let doneChaps = 0;
+    PLAN.forEach((p) => {
+      if (isChecked(p.day)) {
+        doneDays++;
+        doneChaps += p.ch;
+      }
+    });
+
+    document.getElementById("progNums").textContent = `${doneDays} / 33일`;
+    document.getElementById("progBar").style.width = `${Math.round((doneDays / 33) * 100)}%`;
+    document.getElementById("chapText").textContent = `${doneChaps} / 260장 완료 (${Math.round((doneChaps / 260) * 100)}%)`;
+    document.getElementById("remainText").textContent = doneDays >= 33 ? "완독 축하해요! 🎉" : `${33 - doneDays}일 남음`;
+
+    const todayItem = PLAN.find((p) => p.date === today) || PLAN.find((p) => !isChecked(p.day)) || PLAN[PLAN.length - 1];
+    const todayDone = isChecked(todayItem.day);
+    document.getElementById("todayBadge").textContent = todayItem.date === today ? "오늘 읽을 말씀" : "다음 읽을 말씀";
+    document.getElementById("todayDayLabel").textContent = `${todayItem.day}일차 · ${todayItem.label}`;
+    document.getElementById("todayReading").textContent = todayItem.text;
+    const tBtn = document.getElementById("todayBtn");
+    tBtn.classList.toggle("done", todayDone);
+    tBtn.textContent = todayDone ? "오늘 분량 완료 ✓ (누르면 취소)" : `${todayItem.label} 읽음 체크`;
+    tBtn.onclick = () => {
+      setChecked(todayItem.day, !isChecked(todayItem.day));
+      render();
+    };
+
+    const list = document.getElementById("dayList");
+    list.innerHTML = "";
+    PLAN.forEach((p) => {
+      const checked = isChecked(p.day);
+      const isToday = p.date === today;
+      const row = document.createElement("div");
+      row.className = "day-row" + (isToday ? " is-today" : "") + (checked ? " checked" : "");
+
+      const box = document.createElement("div");
+      box.className = "check-box";
+      box.textContent = checked ? "✓" : "";
+
+      const info = document.createElement("div");
+      info.className = "day-info";
+
+      const dateLine = document.createElement("div");
+      dateLine.className = "day-date";
+      dateLine.textContent = `${p.day}. ${p.label}`;
+      if (isToday) {
+        const dot = document.createElement("span");
+        dot.className = "today-dot";
+        dot.textContent = "오늘";
+        dateLine.appendChild(dot);
+      }
+
+      const txt = document.createElement("div");
+      txt.className = "day-text";
+      txt.textContent = p.text;
+
+      info.appendChild(dateLine);
+      info.appendChild(txt);
+      row.appendChild(box);
+      row.appendChild(info);
+
+      row.addEventListener("click", () => {
+        setChecked(p.day, !isChecked(p.day));
+        render();
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("catchUpBtn").addEventListener("click", () => {
+    const today = todayStr();
+    PLAN.forEach((p) => {
+      if (p.date < today) setChecked(p.day, true);
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
