@@ -334,6 +334,208 @@
     transform: scale(0.985);
   }
 
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .save-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--surface-soft);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .save-btn.saved {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .memo-box {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .memo-box.open {
+    display: flex;
+  }
+
+  .memo-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .memo-input:focus {
+    border-color: var(--accent);
+  }
+
+  .memo-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .memo-save-btn {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .memo-remove-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 4px;
+    cursor: pointer;
+  }
+
+  /* Saved Verses Card */
+  .saved-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .saved-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .saved-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .saved-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .saved-empty {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .saved-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .saved-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .saved-item-ref {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .saved-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .saved-item-date {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .saved-del-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .saved-item-text {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+    word-break: keep-all;
+    cursor: pointer;
+  }
+
+  .saved-item-memo {
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 6px 10px;
+    border-radius: 8px;
+    word-break: keep-all;
+  }
+
   /* Prayer Timer Card */
   .timer-card {
     background: var(--surface);
@@ -469,7 +671,18 @@
     </button>
     <div class="crossref-panel" id="crossrefPanel"></div>
 
-    <button type="button" class="primary-btn" id="randomBtn">다른 말씀 보기</button>
+    <div class="card-actions">
+      <button type="button" class="save-btn" id="saveBtn">🔖 기억해 두기</button>
+      <button type="button" class="primary-btn" id="randomBtn">다른 말씀 보기</button>
+    </div>
+
+    <div class="memo-box" id="memoBox">
+      <input type="text" class="memo-input" id="memoInput" maxlength="120" placeholder="오늘 마음에 남은 한 줄을 적어 두세요 (선택)">
+      <div class="memo-actions">
+        <button type="button" class="memo-remove-btn" id="memoRemoveBtn">저장 해제</button>
+        <button type="button" class="memo-save-btn" id="memoSaveBtn">메모 저장</button>
+      </div>
+    </div>
   </article>
 
   <section class="timer-card">
@@ -487,6 +700,15 @@
       말씀을 읽은 뒤 5분 동안 멈춰서, 천천히 숨을 들이쉬며 "오, 주 예수님" 하고 주님의 이름을 불러 보세요.
     </div>
     <button type="button" class="timer-btn" id="timerBtn">5분 기도 시작하기</button>
+  </section>
+
+  <section class="saved-card">
+    <div class="saved-head">
+      <h2 class="saved-title">🔖 내가 기억한 말씀</h2>
+      <span class="saved-count" id="savedCount">0개</span>
+    </div>
+    <p class="saved-empty" id="savedEmpty">마음에 남는 구절에서 '기억해 두기'를 누르면 여기에 모여요.</p>
+    <div class="saved-list" id="savedList"></div>
   </section>
 </div>
 
@@ -707,6 +929,115 @@
     });
   }
 
+  const SAVE_PREFIX = "morning_saved_";
+
+  function stripMarkup(text) {
+    return text.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, "$1");
+  }
+
+  function getSavedItem(ref) {
+    try {
+      const raw = localStorage.getItem(SAVE_PREFIX + ref);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setSavedItem(ref, data) {
+    localStorage.setItem(SAVE_PREFIX + ref, JSON.stringify(data));
+  }
+
+  function removeSavedItem(ref) {
+    localStorage.removeItem(SAVE_PREFIX + ref);
+  }
+
+  function getAllSavedItems() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(SAVE_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.ref) items.push(obj);
+        } catch (e) {}
+      }
+    }
+    return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+
+  function renderSavedList() {
+    const items = getAllSavedItems();
+    const countEl = document.getElementById("savedCount");
+    const emptyEl = document.getElementById("savedEmpty");
+    const listEl = document.getElementById("savedList");
+    countEl.textContent = `${items.length}개`;
+    listEl.innerHTML = "";
+    if (items.length === 0) {
+      emptyEl.style.display = "block";
+      return;
+    }
+    emptyEl.style.display = "none";
+    items.forEach((item) => {
+      const verse = VERSES.find((x) => x.ref === item.ref);
+      const card = document.createElement("div");
+      card.className = "saved-item";
+
+      const top = document.createElement("div");
+      top.className = "saved-item-top";
+
+      const refSpan = document.createElement("span");
+      refSpan.className = "saved-item-ref";
+      refSpan.textContent = item.ref;
+      refSpan.addEventListener("click", () => {
+        const idx = currentList.findIndex((x) => x.ref === item.ref);
+        if (idx >= 0) {
+          currentIdx = idx;
+          crossrefOpen = false;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      const meta = document.createElement("div");
+      meta.className = "saved-item-meta";
+      const dateSpan = document.createElement("span");
+      dateSpan.className = "saved-item-date";
+      dateSpan.textContent = item.date || "";
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "saved-del-btn";
+      delBtn.textContent = "삭제";
+      delBtn.addEventListener("click", () => {
+        removeSavedItem(item.ref);
+        render();
+      });
+
+      meta.appendChild(dateSpan);
+      meta.appendChild(delBtn);
+      top.appendChild(refSpan);
+      top.appendChild(meta);
+      card.appendChild(top);
+
+      if (verse) {
+        const txt = document.createElement("div");
+        txt.className = "saved-item-text";
+        txt.textContent = stripMarkup(verse.text);
+        txt.addEventListener("click", () => refSpan.click());
+        card.appendChild(txt);
+      }
+
+      if (item.memo && item.memo.trim()) {
+        const memoEl = document.createElement("div");
+        memoEl.className = "saved-item-memo";
+        memoEl.textContent = item.memo.trim();
+        card.appendChild(memoEl);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
   function render() {
     const v = currentList[currentIdx];
     document.getElementById("todayLabel").textContent = formatKoreanDate(new Date());
@@ -715,6 +1046,23 @@
     document.getElementById("verseRef").textContent = v.ref;
     document.getElementById("footnoteLabel").textContent = v.fnLabel;
     document.getElementById("verseFootnote").textContent = v.footnote;
+
+    const saved = getSavedItem(v.ref);
+    const saveBtn = document.getElementById("saveBtn");
+    const memoBox = document.getElementById("memoBox");
+    const memoInput = document.getElementById("memoInput");
+    if (saved) {
+      saveBtn.classList.add("saved");
+      saveBtn.textContent = "🔖 저장됨 ✓";
+      memoBox.classList.add("open");
+      memoInput.value = saved.memo || "";
+    } else {
+      saveBtn.classList.remove("saved");
+      saveBtn.textContent = "🔖 기억해 두기";
+      memoBox.classList.remove("open");
+      memoInput.value = "";
+    }
+    renderSavedList();
 
     const panel = document.getElementById("crossrefPanel");
     panel.innerHTML = "";
@@ -770,6 +1118,38 @@
   });
 
   document.getElementById("randomBtn").addEventListener("click", pickNextRandom);
+
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const v = currentList[currentIdx];
+    const existing = getSavedItem(v.ref);
+    if (!existing) {
+      const d = new Date();
+      const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+      setSavedItem(v.ref, { ref: v.ref, date: dateStr, memo: "", ts: Date.now() });
+      render();
+      document.getElementById("memoInput").focus();
+    } else {
+      document.getElementById("memoInput").focus();
+    }
+  });
+
+  document.getElementById("memoSaveBtn").addEventListener("click", () => {
+    const v = currentList[currentIdx];
+    const existing = getSavedItem(v.ref) || {
+      ref: v.ref,
+      date: `${new Date().getMonth() + 1}/${new Date().getDate()}`,
+      ts: Date.now()
+    };
+    existing.memo = document.getElementById("memoInput").value.trim();
+    setSavedItem(v.ref, existing);
+    render();
+  });
+
+  document.getElementById("memoRemoveBtn").addEventListener("click", () => {
+    const v = currentList[currentIdx];
+    removeSavedItem(v.ref);
+    render();
+  });
 
   // Prayer timer (3, 5, 10, 15 min) + gentle chime
   let selectedMin = parseInt(localStorage.getItem("morning_prayer_min") || "5", 10);
