@@ -472,7 +472,7 @@
     <div class="missed-box" id="missedBox" style="display: none;">
       <div class="missed-head">
         <span class="missed-title" id="missedTitle"></span>
-        <span class="missed-hint">눌러서 바로 체크</span>
+        <button type="button" class="missed-btn" id="missedAllBtn">모두 체크</button>
       </div>
       <div class="missed-list" id="missedList"></div>
     </div>
@@ -610,6 +610,10 @@
     if (missedItems.length > 0) {
       missedBox.style.display = "flex";
       document.getElementById("missedTitle").textContent = `밀린 말씀 ${missedItems.length}일`;
+      document.getElementById("missedAllBtn").onclick = () => {
+        missedItems.forEach((m) => setChecked(m.day, true));
+        render();
+      };
       missedListEl.innerHTML = "";
       missedItems.forEach((m) => {
         const item = document.createElement("div");

@@ -561,7 +561,10 @@
       </div>
       <div class="missed-box" id="otMissedBox">
         <span id="otMissedText"></span>
-        <button type="button" class="missed-btn" id="otMissedBtn">1편 체크</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="missed-btn" id="otMissedBtn">1편 체크</button>
+          <button type="button" class="missed-btn" id="otMissedAllBtn">모두 체크</button>
+        </div>
       </div>
       <button type="button" class="check-btn" id="otToggleBtn">출애굽기 38번 읽음 체크</button>
     </div>
@@ -580,7 +583,10 @@
       </div>
       <div class="missed-box" id="ntMissedBox">
         <span id="ntMissedText"></span>
-        <button type="button" class="missed-btn" id="ntMissedBtn">1편 체크</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="missed-btn" id="ntMissedBtn">1편 체크</button>
+          <button type="button" class="missed-btn" id="ntMissedAllBtn">모두 체크</button>
+        </div>
       </div>
       <button type="button" class="check-btn" id="ntToggleBtn">누가복음 76번 읽음 체크</button>
     </div>
@@ -1019,10 +1025,22 @@
     renderAll();
   });
 
+  document.getElementById("otMissedAllBtn").addEventListener("click", () => {
+    const ranges = getScheduleRanges();
+    setCumulativeRead(OT_BOOKS, Math.max(0, ranges.otStart - 1));
+    renderAll();
+  });
+
   document.getElementById("ntMissedBtn").addEventListener("click", () => {
     const ntRead = NT_BOOKS.reduce((s, b) => s + getBookRead(b), 0);
     const nextNt = findByCumulativeIndex(NT_BOOKS, ntRead + 1);
     setBookRead(nextNt.book, nextNt.msg);
+    renderAll();
+  });
+
+  document.getElementById("ntMissedAllBtn").addEventListener("click", () => {
+    const ranges = getScheduleRanges();
+    setCumulativeRead(NT_BOOKS, Math.max(0, ranges.ntStart - 1));
     renderAll();
   });
 
