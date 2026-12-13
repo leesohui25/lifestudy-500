@@ -109,10 +109,18 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
   transition:background .12s}
 .pill:active{opacity:.55}
 .pill.hl{background:var(--hl);box-shadow:inset 0 0 0 .5px var(--hlbd)}
-.pill.open{background:var(--fill);box-shadow:inset 0 0 0 1px var(--sep)}
 .pill .vref{white-space:nowrap}
 .pill sup{font-size:9.5px;font-weight:700;color:var(--navy);vertical-align:super;line-height:0;margin-left:1px;letter-spacing:0}
 .pill .para{font-size:11px;font-weight:500;color:var(--label3);margin-left:5px;letter-spacing:0;white-space:nowrap}
+/* 열린 구절: 남색 바탕 + 흰 글자로 또렷하게 */
+.pill.open,.gsec.done .pill.open,.unit.done .pill.open{background:var(--navy);color:#FFFFFF;
+  border-color:var(--navy);box-shadow:0 1px 2px rgba(26,91,150,.28);opacity:1}
+.pill.open sup,.gsec.done .pill.open sup{color:#FFFFFF}
+.pill.open .para,.gsec.done .pill.open .para{color:rgba(255,255,255,.82)}
+@media (prefers-color-scheme:dark){
+  .pill.open,.gsec.done .pill.open,.unit.done .pill.open{background:#1A5B96;border-color:#1A5B96;
+    box-shadow:0 1px 2px rgba(0,0,0,.5)}
+}
 .vtexts:empty{display:none}
 .vtext{margin:8px 0 2px;padding:11px 12px;background:var(--fill);border-radius:8px;
   font-family:var(--serif);font-size:15px;line-height:1.85;color:var(--label);letter-spacing:-.003em}
