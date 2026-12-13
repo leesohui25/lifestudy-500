@@ -86,13 +86,16 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
 
 /* ── study units (BfA third level) ── */
 .units{background:var(--card);border-top:.5px solid var(--sep);border-bottom:.5px solid var(--sep)}
-.unit{position:relative;padding:13px 46px 10px 16px;border-bottom:.5px solid var(--sep)}
+.unit{position:relative;padding:13px 16px 10px 16px;border-bottom:.5px solid var(--sep)}
 .unit:last-child{border-bottom:0}
 .glabel{font-family:var(--serif);font-style:italic;font-size:13.5px;font-weight:500;color:var(--gline);
   letter-spacing:.01em;margin:0 0 7px}
-.gsec + .gsec{margin-top:11px}
+.gsec{position:relative;padding-right:40px}
+.gsec + .gsec{margin-top:12px;padding-top:12px;border-top:.5px dotted #C9C9CF}
+@media (prefers-color-scheme:dark){.gsec + .gsec{border-top-color:#4A4A4E}}
 .glabel + .glabel{margin-top:-2px}
-.unit.done .glabel,.unit.done .pill{color:var(--label2)}
+.gsec.done .glabel,.gsec.done .pill,.unit.done .glabel,.unit.done .pill{color:var(--label2)}
+.gsec.done .pill{opacity:.72}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{display:inline-flex;align-items:baseline;padding:6px 9px;border-radius:6px;border:0;
   background:var(--pill);color:var(--label);font:inherit;font-size:14.5px;font-weight:600;
@@ -110,7 +113,7 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
 .vtext .vn{font-family:var(--font);font-size:10.5px;font-weight:600;color:var(--label3);
   vertical-align:super;margin-right:3px}
 .vtext .muted{color:var(--label3);font-family:var(--font);font-size:13px}
-.check{position:absolute;top:8px;right:6px;width:36px;height:36px;padding:0;border:0;background:none;
+.check{position:absolute;top:-7px;right:-6px;width:36px;height:36px;padding:0;border:0;background:none;
   display:flex;align-items:center;justify-content:center;cursor:pointer}
 .check .box{width:21px;height:21px;border-radius:5px;border:1.5px solid #C6C6CB;background:transparent;
   display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,transform .12s}
@@ -155,7 +158,8 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
   .intro{padding:24px 24px 0;font-size:15px}
   .section-head{padding:28px 24px 8px}
   .row{padding:0 20px}
-  .unit{padding:16px 50px 13px 20px}
+  .unit{padding:16px 20px 13px 20px}
+  .gsec{padding-right:44px}
   .glabel{font-size:14px}
   .foot{padding-bottom:24px}
 }
@@ -185,13 +189,16 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
   var navTitle = document.getElementById("navTitle");
   var backBtn = document.getElementById("back");
 
-  var FLAT = [], BY_TOPIC = {}, BY_CAT = {};
+  var FLAT = [], BY_TOPIC = {}, BY_CAT = {}, BY_UNIT = {};
   DATA.topics.forEach(function (t) {
     t.cats.forEach(function (c, ci) {
       c.units.forEach(function (u, ui) {
         u.id = t.id + "c" + (ci + 1) + "u" + (ui + 1);
         var f = { id: u.id, topic: t, cat: c, unit: u, ci: ci };
+        f.groups = unitGroups(u);
+        f.keys = groupKeys(f.id, f.groups.length);
         FLAT.push(f);
+        BY_UNIT[u.id] = f;
         (BY_TOPIC[t.id] = BY_TOPIC[t.id] || []).push(f);
         var ck = t.id + "c" + (ci + 1);
         (BY_CAT[ck] = BY_CAT[ck] || []).push(f);
@@ -205,6 +212,36 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
   var setDone = function (id, v) { if (v) localStorage.setItem(KU(id), "1"); else localStorage.removeItem(KU(id)); };
   var getMemo = function (id) { return localStorage.getItem(KM(id)) || ""; };
   var setMemo = function (id, v) { if (v && v.trim()) localStorage.setItem(KM(id), v); else localStorage.removeItem(KM(id)); };
+
+  /* 소주제(group) 묶음: 연속해서 같은 group 값을 가진 구절끼리 한 칸 */
+  function unitGroups(u) {
+    var groups = [];
+    u.verses.forEach(function (v, vi) {
+      var g = v.group || "";
+      var last = groups[groups.length - 1];
+      if (last && last.label === g) last.items.push({ v: v, vi: vi });
+      else groups.push({ label: g, items: [{ v: v, vi: vi }] });
+    });
+    return groups;
+  }
+  /* 체크 저장 키: 한 칸뿐이면 기존 id, 여러 칸이면 id + "g" + 순번 */
+  function groupKeys(id, n) {
+    if (n <= 1) return [id];
+    var ks = [];
+    for (var i = 0; i < n; i++) ks.push(id + "g" + i);
+    return ks;
+  }
+  function unitAllDone(id) {
+    var f = BY_UNIT[id];
+    if (!f) return done(id);
+    for (var i = 0; i < f.keys.length; i++) if (!done(f.keys[i])) return false;
+    return true;
+  }
+  function clearUnitKeys(id) {
+    var f = BY_UNIT[id];
+    (f ? f.keys : [id]).forEach(function (k) { setDone(k, false); });
+    setDone(id, false);
+  }
 
   var openVerses = {}, memoOpen = {};
 
@@ -297,24 +334,24 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
     var html = '<div class="units">';
     c.units.forEach(function (u, ui) {
       var id = t.id + "c" + ci + "u" + (ui + 1);
-      var isDone = done(id);
+      var f = BY_UNIT[id];
+      if (!f) { var gs = unitGroups(u); f = { groups: gs, keys: groupKeys(id, gs.length) }; }
+      var groups = f.groups, keys = f.keys;
       var memo = getMemo(id);
+      var isDone = unitAllDone(id);
       html += '<article class="unit' + (isDone ? ' done' : '') + '" data-unit="' + id + '">';
-      html += '<button class="check" type="button" aria-pressed="' + (isDone ? "true" : "false") + '" ' +
-        'aria-label="' + esc(u.sub || (u.verses[0] ? u.verses[0].ref : "이 항목")) + ' 체크" data-check="' + id + '"><span class="box">' + CHECK + '</span></button>';
-      if (u.sub) html += '<div class="glabel">' + esc(u.sub) + (u.cont ? ' (계속)' : '') + '</div>';
+      if (u.sub && groups.length > 1) html += '<div class="glabel" style="margin-bottom:9px">' + esc(u.sub) + (u.cont ? ' (계속)' : '') + '</div>';
 
-      var groups = [];
-      u.verses.forEach(function (v, vi) {
-        var g = v.group || "";
-        var last = groups[groups.length - 1];
-        if (last && last.label === g) last.items.push({ v: v, vi: vi });
-        else groups.push({ label: g, items: [{ v: v, vi: vi }] });
-      });
-
-      groups.forEach(function (grp) {
-        html += '<div class="gsec">';
-        if (grp.label) html += '<div class="glabel">' + esc(grp.label) + '</div>';
+      groups.forEach(function (grp, gi) {
+        var gid = keys[gi];
+        var gDone = done(gid);
+        var label = grp.label;
+        if (!label && groups.length === 1 && u.sub) label = u.sub + (u.cont ? ' (계속)' : '');
+        var firstRef = (grp.items[0] && grp.items[0].v.ref) ? grp.items[0].v.ref : "";
+        html += '<div class="gsec' + (gDone ? ' done' : '') + (label ? '' : ' nolabel') + '" data-gsec="' + gid + '">';
+        html += '<button class="check" type="button" aria-pressed="' + (gDone ? "true" : "false") + '" ' +
+          'aria-label="' + esc(label || firstRef || "이 항목") + ' 체크" data-check="' + gid + '"><span class="box">' + CHECK + '</span></button>';
+        if (label) html += '<div class="glabel">' + esc(label) + '</div>';
         html += '<div class="pills">';
         grp.items.forEach(function (item) {
           var v = item.v, vid = id + "v" + item.vi;
@@ -361,12 +398,20 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
 
     var chk = e.target.closest("[data-check]");
     if (chk) {
-      var id = chk.getAttribute("data-check");
-      var v = !done(id);
-      setDone(id, v);
+      var gid = chk.getAttribute("data-check");
+      var v = !done(gid);
+      setDone(gid, v);
       chk.setAttribute("aria-pressed", v ? "true" : "false");
+      var sec = chk.closest(".gsec");
+      if (sec) sec.classList.toggle("done", v);
       var card = chk.closest(".unit");
-      if (card) card.classList.toggle("done", v);
+      if (card) {
+        var allDone = true;
+        Array.prototype.forEach.call(card.querySelectorAll("[data-check]"), function (c) {
+          if (!done(c.getAttribute("data-check"))) allDone = false;
+        });
+        card.classList.toggle("done", allDone);
+      }
       return;
     }
 
@@ -427,13 +472,17 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
       wrap.remove(); btn.style.display = ""; delete btn.dataset.arming;
     });
     wrap.querySelector("[data-yes]").addEventListener("click", function () {
-      setDone(id, false);
+      clearUnitKeys(id);
       setMemo(id, "");
       var card = document.querySelector('[data-unit="' + id + '"]');
       if (card) {
         card.classList.remove("done");
-        var chk = card.querySelector("[data-check]");
-        if (chk) chk.setAttribute("aria-pressed", "false");
+        Array.prototype.forEach.call(card.querySelectorAll("[data-check]"), function (c) {
+          c.setAttribute("aria-pressed", "false");
+        });
+        Array.prototype.forEach.call(card.querySelectorAll("[data-gsec]"), function (s) {
+          s.classList.remove("done");
+        });
         var ta = card.querySelector("textarea");
         if (ta) ta.value = "";
         var mb = card.querySelector("[data-memo]");
@@ -454,7 +503,12 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
     back.addEventListener("click", function (e) {
       if (e.target === back || e.target.hasAttribute("data-no")) { back.remove(); return; }
       if (e.target.hasAttribute("data-yes")) {
-        FLAT.forEach(function (f) { localStorage.removeItem(KU(f.id)); localStorage.removeItem(KM(f.id)); });
+        var kill = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && (k.indexOf("bfa_unit_") === 0 || k.indexOf("bfa_memo_") === 0)) kill.push(k);
+        }
+        kill.forEach(function (k) { localStorage.removeItem(k); });
         back.remove();
         route();
       }
