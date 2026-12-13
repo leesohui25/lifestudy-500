@@ -327,13 +327,13 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
     setNav(t.ko, true);
     var html = '<div class="list flush">';
     t.cats.forEach(function (c, ci) {
-      var key = catKey(t.id, ci);
+      var key = catKey(t.id, ci + 1);
       var open = !!openCats[key];
       html += '<div class="cat" data-catbox="' + key + '">';
       html += '<button class="row sub" type="button" data-cat="' + key + '" aria-expanded="' + (open ? "true" : "false") + '">' +
         '<div class="row-main"><div class="row-title">' + esc(c.ko) + '</div></div>' + CHEV + '</button>';
       html += '<div class="catpanel" data-catpanel="' + key + '"' + (open ? '' : ' hidden') + '><div class="units">';
-      c.units.forEach(function (u, ui) { html += unitHTML(t, ci, u, ui); });
+      c.units.forEach(function (u, ui) { html += unitHTML(t, ci + 1, u, ui); });
       html += '</div></div></div>';
     });
     html += '</div>';
