@@ -1,0 +1,16 @@
+{
+  "name": "주제별 성경 읽기",
+  "short_name": "주제별 성경 읽기",
+  "start_url": "./study-topics.html",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#1A5B96",
+  "icons": [
+    {
+      "src": "icon-study-topics.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
