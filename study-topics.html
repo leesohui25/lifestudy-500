@@ -386,7 +386,7 @@ main{max-width:820px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inse
         '<button type="button" class="reset" data-reset="' + id + '">초기화</button>' +
         '<span class="saved" data-saved="' + id + '">저장됨</span></div>';
       html += '<div class="memobox" data-memobox="' + id + '"' + (memoOpen[id] ? '' : ' hidden') + '>' +
-        '<textarea data-memoinput="' + id + '" placeholder="주님이 보여 주신 것을 적어 보세요">' + esc(memo) + '</textarea></div>';
+        '<textarea data-memoinput="' + id + '">' + esc(memo) + '</textarea></div>';
       html += '</article>';
     });
     html += '</div>';
