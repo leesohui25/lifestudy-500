@@ -20,7 +20,7 @@
     --pill: #9B9B9B;
     --gold: #F2AB03;
     --plus: #C9C9C9;
-    --top-h: calc(50px + env(safe-area-inset-top));
+    --top-h: calc(42px + env(safe-area-inset-top));
     --tab-h: calc(54px + env(safe-area-inset-bottom));
     --rd-size: 17px;
     --radius: 14px;
@@ -92,12 +92,12 @@
     padding-top: env(safe-area-inset-top);
   }
   .topbar-inner {
-    height: 50px;
+    height: 42px;
     display: flex; align-items: center; justify-content: center;
     position: relative;
   }
   .t-title {
-    margin: 0; font-size: 14px; font-weight: 600;
+    margin: 0; font-size: 15px; font-weight: 600;
     letter-spacing: .22em; text-indent: .22em;
     color: var(--ink);
     text-transform: uppercase;
@@ -120,9 +120,9 @@
   .hero {
     background: var(--card);
     padding-top: var(--top-h);
-    padding-bottom: 40px;
+    padding-bottom: 55px;
   }
-  .gauge { padding: 8px 32px 0; }
+  .gauge { padding: 5px 35px 0; }
   .arch { position: relative; }
   .arch-svg { display: block; width: 100%; height: auto; }
   .arch-center {
@@ -130,7 +130,7 @@
     text-align: center; pointer-events: none;
   }
   .arch-num {
-    font-size: 38px; font-weight: 600; line-height: 1;
+    font-size: 39px; font-weight: 600; line-height: 1;
     letter-spacing: -0.02em; color: #2B2B2B;
     font-variant-numeric: tabular-nums;
   }
@@ -142,8 +142,8 @@
     text-transform: uppercase;
   }
   .arch-end {
-    position: absolute; bottom: -26px;
-    font-size: 19px; font-weight: 400; color: var(--ink-2);
+    position: absolute; bottom: -28px;
+    font-size: 21px; font-weight: 400; color: var(--ink-2);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0; line-height: 1;
   }
@@ -151,7 +151,8 @@
   .arch-end.r { right: -2px; }
 
   /* ---------- cards ---------- */
-  .body { padding: 17px 22px 0; }
+  .body { padding: 17px 23px 0; }
+  #scrStats .body, #scrMore .body, #scrBooks .body, #scrMsgs .body { padding-top: calc(var(--top-h) + 17px); }
   .card {
     position: relative;
     background: var(--card);
@@ -354,7 +355,7 @@
   .info b { color: var(--muted); font-weight: 600; }
 
   /* reader */
-  .reader-wrap { padding: 17px 22px 0; }
+  .reader-wrap { padding: calc(var(--top-h) + 17px) 23px 0; }
   .rd-card { padding: 24px 20px 26px; }
   .rd-kicker {
     margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .12em;
