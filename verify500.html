@@ -83,6 +83,7 @@
   html[data-wide] .topbar,
   html[data-wide] .tabbar { }
   html[data-wide] main.screen > * { max-width: 430px; margin-left: auto; margin-right: auto; }
+  .wrap { margin: 0 auto; }
 
   /* ---------- top bar ---------- */
   .topbar {
@@ -119,17 +120,17 @@
   .hero {
     background: var(--card);
     padding-top: var(--top-h);
-    padding-bottom: 14px;
+    padding-bottom: 40px;
   }
-  .gauge { padding: 6px 32px 0; }
+  .gauge { padding: 8px 32px 0; }
   .arch { position: relative; }
   .arch-svg { display: block; width: 100%; height: auto; }
   .arch-center {
-    position: absolute; left: 0; right: 0; bottom: 2px;
+    position: absolute; left: 0; right: 0; bottom: 0;
     text-align: center; pointer-events: none;
   }
   .arch-num {
-    font-size: 40px; font-weight: 700; line-height: 1;
+    font-size: 38px; font-weight: 600; line-height: 1;
     letter-spacing: -0.02em; color: #2B2B2B;
     font-variant-numeric: tabular-nums;
   }
@@ -141,13 +142,13 @@
     text-transform: uppercase;
   }
   .arch-end {
-    position: absolute; bottom: -2px;
+    position: absolute; bottom: -26px;
     font-size: 19px; font-weight: 400; color: var(--ink-2);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
+    letter-spacing: 0; line-height: 1;
   }
-  .arch-end.l { left: -14px; }
-  .arch-end.r { right: -14px; }
+  .arch-end.l { left: -2px; }
+  .arch-end.r { right: -2px; }
 
   /* ---------- cards ---------- */
   .body { padding: 17px 22px 0; }
@@ -199,9 +200,9 @@
   }
 
   /* reading plan cards */
-  .plan { padding: 20px 20px 16px 26px; overflow: hidden; }
-  .plan .bar {
-    position: absolute; left: 5px; top: 12px; bottom: 12px;
+  .plan { padding: 22px 20px 16px 23px; overflow: hidden; }
+  .plan .pbar {
+    position: absolute; left: 2px; top: 9px; bottom: 9px;
     width: 4px; border-radius: 3px; background: var(--acc, var(--gold));
   }
   .phead { display: flex; align-items: flex-start; gap: 8px; }
@@ -222,8 +223,8 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .outline {
-    display: block; width: 100%; margin: 16px 0 0;
-    height: 45px; border: 1.5px solid var(--acc, var(--green));
+    display: block; width: 100%; margin: 17px 0 0;
+    height: 45px; border: 1.5px solid var(--green);
     border-radius: 9px; background: transparent;
     font-size: 13px; font-weight: 700; letter-spacing: .14em; text-indent: .14em;
     color: var(--green); text-transform: uppercase;
@@ -409,8 +410,8 @@
     height: var(--tab-h);
   }
   .tab {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    color: #636363; font-size: 11px; letter-spacing: 0;
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: #636363; font-size: 12px; letter-spacing: 0;
   }
   html[data-theme="dark"] .tab { color: #8C8C8C; }
   .tab.on { color: var(--green); }
@@ -1087,7 +1088,7 @@
     $("planList").innerHTML = plans.map((p) => {
       const acc = p.color || COLORS[0];
       return '<section class="card plan" data-plan="' + esc(p.id) + '" style="--acc:' + esc(acc) + '">'
-        + '<span class="bar"></span>'
+        + '<span class="pbar"></span>'
         + '<div class="phead"><h2 class="ptitle">' + esc(p.name) + "</h2>"
         + '<button type="button" class="pdots" data-menu="' + esc(p.id) + '" aria-label="계획 메뉴">⋮</button></div>'
         + '<p class="pstatus">' + esc(planStatus(p)) + "</p>"
