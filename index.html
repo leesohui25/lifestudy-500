@@ -1996,10 +1996,15 @@
       });
     });
     // 어떤 책은 부록 본문이 마지막 편 끝에 한 번 더 붙어 있다. 부록은 따로 열어 보므로 여기서는 덜어 낸다.
+    const appxHead = (g.appx ? appxTitleRaw(g.appx).trim() : "");
     const appxFirst = (g.appx && g.appx[2] && g.appx[2][0]) ? String(g.appx[2][0][1] || "").trim() : "";
-    if (appxFirst && out.length) {
+    const marker = appxHead || appxFirst;
+    if (marker && out.length) {
       const last = out[out.length - 1];
-      const at = (last.paras || []).findIndex((p) => String(p[1] || "").trim() === appxFirst);
+      let at = (last.paras || []).findIndex((p) => String(p[1] || "").trim() === marker);
+      if (at < 0 && appxFirst) {
+        at = (last.paras || []).findIndex((p) => String(p[1] || "").trim() === appxFirst);
+      }
       if (at > 0) last.paras = last.paras.slice(0, at);
     }
     flatCache[gid] = out;
@@ -2010,10 +2015,14 @@
   const APPX_GID = "chr";
   const appxCache = {};
 
-  function appxTitle(appx) {
+  function appxTitleRaw(appx) {
     if (!appx) return "";
     const t = appx[0];
     return String(Array.isArray(t) ? (t[0] || "") : (t || ""));
+  }
+
+  function appxTitle(appx) {
+    return appxTitleRaw(appx);
   }
 
   async function loadAppendix(gid) {
