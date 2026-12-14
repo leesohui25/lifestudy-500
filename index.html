@@ -630,8 +630,13 @@
     color: var(--ink-muted);
     line-height: 1;
     flex: none;
-    margin-left: auto;
     padding-left: 4px;
+  }
+
+  .book-open .book-count {
+    margin-left: auto;
+    padding-left: 8px;
+    flex: none;
   }
 
   .list-hint {
@@ -1563,7 +1568,6 @@
       const chev = document.createElement("span");
       chev.className = "book-chev";
       chev.textContent = "›";
-      nameWrap.appendChild(chev);
 
       nameWrap.addEventListener("click", () => openBook(b.id));
 
@@ -1571,8 +1575,10 @@
       count.className = "book-count";
       count.textContent = `${read} / ${b.total}편`;
 
+      nameWrap.appendChild(count);
+      nameWrap.appendChild(chev);
+
       top.appendChild(nameWrap);
-      top.appendChild(count);
 
       const bar = document.createElement("div");
       bar.className = "bar-track";
