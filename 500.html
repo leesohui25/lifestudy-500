@@ -203,8 +203,8 @@
   /* reading plan cards */
   .plan { padding: 25px 23px 15px 24px; overflow: hidden; }
   .plan .pbar {
-    position: absolute; left: 2px; top: 9px; bottom: 9px;
-    width: 4px; border-radius: 3px; background: var(--acc, var(--gold));
+    position: absolute; left: 1px; top: 6px; bottom: 6px;
+    width: 3px; border-radius: 2px; background: var(--acc, var(--gold));
   }
   .phead { display: flex; align-items: flex-start; gap: 8px; }
   .ptitle {
@@ -215,9 +215,9 @@
     line-height: 1.35;
   }
   .pdots {
-    flex: none; width: 26px; height: 22px; margin: -2px -4px 0 0;
+    flex: none; width: 30px; height: 26px; margin: -3px -6px 0 0;
     display: flex; align-items: center; justify-content: center;
-    font-size: 19px; line-height: 1; color: var(--label); letter-spacing: 0;
+    color: #9A9A9A;
   }
   .pstatus {
     margin: 22px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted);
@@ -446,7 +446,6 @@
   .field input[type="text"], .field input[type="date"], .field select {
     width: 100%; border: 1px solid var(--line); background: transparent;
     border-radius: 9px; padding: 11px 12px; font-size: 15px; color: var(--ink);
-    appearance: none;
   }
   .field.row2 { display: flex; gap: 10px; }
   .field.row2 > div { flex: 1; min-width: 0; }
@@ -752,6 +751,7 @@
   const K_FONT = "l500_font";
   const K_DAY = "l500_day_";
   const K_PLANS = "l500_plans";
+  const K_PDAY = "l500_pday_";
   const K_THEME = "l500_theme";
 
   const $ = (id) => document.getElementById(id);
@@ -845,9 +845,20 @@
     const n = parseInt(localStorage.getItem(K_DAY + dateYmd) || "0", 10);
     return isNaN(n) ? 0 : n;
   }
-  function recordToday() {
+  function pdayKey(pid) { return K_PDAY + todayStr() + "_" + pid; }
+  function planDoneToday(p) { return localStorage.getItem(pdayKey(p.id)) === "1"; }
+  function recordToday(book) {
     const k = K_DAY + todayStr();
     localStorage.setItem(k, String(dayCount(todayStr()) + 1));
+    getPlans().forEach((p) => {
+      const scope = p.scope || "both";
+      let hit = false;
+      if (scope === "both") hit = true;
+      else if (scope === "ot") hit = !!book && OT_BOOKS.some((b) => b.id === book.id);
+      else if (scope === "nt") hit = !!book && NT_BOOKS.some((b) => b.id === book.id);
+      else if (scope === "book") hit = !!book && p.book === book.id;
+      if (hit) localStorage.setItem(pdayKey(p.id), "1");
+    });
   }
 
   /* ---------------- 읽기 계획 ---------------- */
@@ -1078,7 +1089,7 @@
     const totalAll = scopeAll.reduce((s, b) => s + b.total, 0);
     if (readAll >= totalAll) return "이 계획의 말씀을 모두 읽었어요 🎉";
     if (!items.length) return "오늘 읽을 분량이 없어요";
-    if (dayCount(todayStr()) > 0) return "잘하고 있어요! 오늘도 진도를 나갔어요.";
+    if (planDoneToday(p)) return "잘하고 있어요! 오늘도 진도를 나갔어요.";
     return "오늘 읽을 말씀 · " + items.map((i) => i.label).join(" · ");
   }
 
@@ -1091,7 +1102,9 @@
       return '<section class="card plan" data-plan="' + esc(p.id) + '" style="--acc:' + esc(acc) + '">'
         + '<span class="pbar"></span>'
         + '<div class="phead"><h2 class="ptitle">' + esc(p.name) + "</h2>"
-        + '<button type="button" class="pdots" data-menu="' + esc(p.id) + '" aria-label="계획 메뉴">⋮</button></div>'
+        + '<button type="button" class="pdots" data-menu="' + esc(p.id) + '" aria-label="계획 메뉴">'
+        + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5.6" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="18.4" r="1.7" fill="currentColor"/></svg>'
+        + "</button></div>"
         + '<p class="pstatus">' + esc(planStatus(p)) + "</p>"
         + '<button type="button" class="outline" data-read="' + esc(p.id) + '">더 읽기</button>'
         + '<button type="button" class="textbtn" data-edit="' + esc(p.id) + '">진도 수정</button>'
@@ -1249,7 +1262,7 @@
       const book = bookById(msgCtx.gid);
       if (n <= bookRead(book)) { toast("이미 읽음이에요"); return; }
       setBookReadValue(book, n);
-      recordToday();
+      recordToday(book);
       toast(book.name + " " + n + "번까지 읽음으로 표시했어요");
       renderMessages();
       return;
@@ -1329,7 +1342,7 @@
     $("rdDone").onclick = () => {
       if (m.g <= bookRead(book)) { toast("이미 읽음으로 표시되어 있어요"); return; }
       setBookReadValue(book, m.g);
-      recordToday();
+      recordToday(book);
       toast(book.name + " " + m.g + "번까지 읽음으로 표시했어요");
       renderReader(false);
     };
@@ -1381,7 +1394,7 @@
     const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.indexOf(K_DAY) === 0) keys.push(k);
+      if (k && (k.indexOf(K_DAY) === 0 || k.indexOf(K_PDAY) === 0)) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));
     toast("0편부터 다시 시작해요");
