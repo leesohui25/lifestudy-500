@@ -1163,7 +1163,7 @@
     <button type="button" class="tab-btn" data-tab="notes">묵상 · 기도 노트</button>
   </div>
 
-  <p class="list-hint">권 이름을 누르면 본문 목록이 열리고, 거기에서 편수를 누르면 본문이 열려요.</p>
+  <p class="list-hint" id="listHint">권 이름을 누르면 본문 목록이 열리고, 거기에서 편수를 누르면 본문이 열려요.</p>
   <div id="otPanel" class="book-list"></div>
   <div id="ntPanel" class="book-list hidden"></div>
 
@@ -1813,6 +1813,7 @@
       document.getElementById("otPanel").classList.toggle("hidden", tab !== "ot");
       document.getElementById("ntPanel").classList.toggle("hidden", tab !== "nt");
       document.getElementById("notesPanel").classList.toggle("hidden", tab !== "notes");
+      document.getElementById("listHint").classList.toggle("hidden", tab === "notes");
     });
   });
 
