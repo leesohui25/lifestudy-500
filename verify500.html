@@ -23,7 +23,7 @@
     --top-h: calc(42px + env(safe-area-inset-top));
     --tab-h: calc(54px + env(safe-area-inset-bottom));
     --rd-size: 17px;
-    --radius: 14px;
+    --radius: 13px;
     --shadow: 0 1px 2px rgba(0,0,0,.035);
   }
 
@@ -120,13 +120,13 @@
   .hero {
     background: var(--card);
     padding-top: var(--top-h);
-    padding-bottom: 55px;
+    padding-bottom: 43px;
   }
   .gauge { padding: 5px 35px 0; }
   .arch { position: relative; }
   .arch-svg { display: block; width: 100%; height: auto; }
   .arch-center {
-    position: absolute; left: 0; right: 0; bottom: 0;
+    position: absolute; left: 0; right: 0; bottom: 9px;
     text-align: center; pointer-events: none;
   }
   .arch-num {
@@ -142,8 +142,8 @@
     text-transform: uppercase;
   }
   .arch-end {
-    position: absolute; bottom: -28px;
-    font-size: 21px; font-weight: 400; color: var(--ink-2);
+    position: absolute; bottom: -18px;
+    font-size: 16px; font-weight: 400; color: var(--ink-2);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0; line-height: 1;
   }
@@ -163,7 +163,7 @@
   .card:last-child { margin-bottom: 0; }
 
   /* weekly */
-  .week { padding: 17px 16px 16px; }
+  .week { padding: 20px 16px 16px; }
   .weeknav { display: flex; align-items: center; justify-content: space-between; }
   .wkarrow {
     width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
@@ -176,32 +176,32 @@
   }
   .days {
     display: grid; grid-template-columns: repeat(7, 1fr);
-    margin-top: 15px; align-items: start;
+    margin-top: 12px; align-items: start;
   }
   .day { text-align: center; }
   .dow {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 34px; height: 23px; padding: 0 8px;
-    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    min-width: 37px; height: 20px; padding: 0 9px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .07em;
     color: var(--label); text-indent: .06em;
     border-radius: 999px;
   }
   .day.today .dow { background: var(--pill); color: #fff; }
   .dot {
-    display: block; width: 25px; height: 25px; margin: 9px auto 0;
+    display: block; width: 23px; height: 23px; margin: 10px auto 0;
     border-radius: 50%; background: var(--dot-off);
     position: relative;
   }
   .day.done .dot { background: var(--green); }
   .day.done .dot::after {
-    content: ""; position: absolute; left: 9px; top: 5px;
-    width: 6px; height: 11px;
+    content: ""; position: absolute; left: 8px; top: 4px;
+    width: 5.5px; height: 10px;
     border: solid #fff; border-width: 0 2px 2px 0;
     transform: rotate(42deg);
   }
 
   /* reading plan cards */
-  .plan { padding: 22px 20px 16px 23px; overflow: hidden; }
+  .plan { padding: 25px 23px 15px 24px; overflow: hidden; }
   .plan .pbar {
     position: absolute; left: 2px; top: 9px; bottom: 9px;
     width: 4px; border-radius: 3px; background: var(--acc, var(--gold));
@@ -209,10 +209,10 @@
   .phead { display: flex; align-items: flex-start; gap: 8px; }
   .ptitle {
     flex: 1; min-width: 0; margin: 0;
-    font-size: 13px; font-weight: 600; letter-spacing: .16em;
+    font-size: 14px; font-weight: 600; letter-spacing: .16em;
     color: var(--ink); text-indent: .16em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    line-height: 1.6;
+    line-height: 1.35;
   }
   .pdots {
     flex: none; width: 26px; height: 22px; margin: -2px -4px 0 0;
@@ -220,27 +220,27 @@
     font-size: 19px; line-height: 1; color: var(--label); letter-spacing: 0;
   }
   .pstatus {
-    margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted);
+    margin: 22px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .outline {
-    display: block; width: 100%; margin: 17px 0 0;
-    height: 45px; border: 1.5px solid var(--green);
+    display: block; width: 100%; margin: 18px 0 0;
+    height: 50px; border: 1.4px solid var(--green);
     border-radius: 9px; background: transparent;
     font-size: 13px; font-weight: 700; letter-spacing: .14em; text-indent: .14em;
     color: var(--green); text-transform: uppercase;
   }
   .outline:active { background: rgba(0,145,70,.06); }
   .textbtn {
-    display: block; width: 100%; margin: 9px 0 2px; padding: 7px 0;
+    display: block; width: 100%; margin: 14px 0 0; padding: 5px 0 8px;
     font-size: 13px; font-weight: 700; letter-spacing: .14em; text-indent: .14em;
     color: var(--green); text-transform: uppercase; text-align: center;
   }
   .addbtn {
     display: flex; align-items: center; justify-content: center;
-    width: 40px; height: 40px; margin: 26px auto 0;
-    border-radius: 50%; border: 1.5px solid var(--plus);
-    font-size: 25px; font-weight: 300; line-height: 1; color: var(--label);
+    width: 45px; height: 45px; margin: 25px auto 0;
+    border-radius: 50%; border: 1.4px solid var(--plus);
+    font-size: 27px; font-weight: 300; line-height: 1; color: var(--label);
     padding-bottom: 2px;
   }
 
