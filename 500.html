@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>500 라이프 스타디</title>
+<style>
+  :root {
+    --green: #4DB350;
+    --green-deep: #3E9B42;
+    --page: #FCFDF6;
+    --card: #EFF5EA;
+    --track: #DEE5D8;
+    --ink: #191B18;
+    --muted: #5C665B;
+    --line: #E3E8DC;
+    --bar: #4DB350;
+    --rd-size: 17px;
+    --shadow: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --green: #4DB350;
+      --green-deep: #46A44A;
+      --page: #1E1A1C;
+      --card: #292127;
+      --track: #3B3138;
+      --ink: #EFECEF;
+      --muted: #A9A2A8;
+      --line: #362C33;
+      --bar: #4DB350;
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    min-height: 100%;
+  }
+
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  /* ---------- app bar ---------- */
+  .appbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--green);
+    color: #fff;
+    display: flex; align-items: center; gap: 6px;
+    padding: calc(10px + env(safe-area-inset-top)) 8px 10px;
+    min-height: 56px;
+  }
+  .ab-back {
+    width: 40px; height: 40px; flex: none;
+    display: none; align-items: center; justify-content: center;
+    font-size: 26px; line-height: 1; color: #fff; font-weight: 300;
+  }
+  .ab-back.show { display: flex; }
+  .ab-title {
+    flex: 1; min-width: 0; margin: 0;
+    text-align: center; font-size: 20px; font-weight: 700; letter-spacing: -0.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 0 8px;
+  }
+  .ab-side { width: 40px; flex: none; font-size: 12px; font-weight: 700; color: #fff; opacity: .9; }
+
+  /* ---------- page ---------- */
+  .page {
+    max-width: 720px; margin: 0 auto;
+    padding: 16px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+  .hidden { display: none !important; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px 18px;
+    margin: 0 0 14px;
+  }
+  .card h2 {
+    margin: 0 0 16px;
+    font-size: 20px; font-weight: 600; letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .card h2.left { text-align: left; font-size: 17px; margin-bottom: 12px; }
+
+  .statrow {
+    display: flex; justify-content: space-around; gap: 10px;
+    font-size: 15px; color: var(--muted); text-align: center;
+  }
+  .statrow b { color: var(--ink); font-weight: 700; margin-left: 4px; }
+
+  .bar {
+    height: 20px; border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .bar > i {
+    display: block; height: 100%;
+    background: var(--bar);
+    border-radius: 999px;
+    transition: width .3s ease;
+  }
+  .bar.slim { height: 9px; margin-top: 8px; }
+
+  .sub-label { font-size: 15px; color: var(--ink); margin: 18px 0 0; }
+  .sub-label:first-of-type { margin-top: 0; }
+  .pct { text-align: right; font-size: 14.5px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  .linkrow { text-align: right; margin-top: 14px; }
+  .linkrow button {
+    color: var(--green); font-size: 15px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .linkrow button::after { content: "›"; font-size: 18px; line-height: 1; }
+
+  /* ---------- badges ---------- */
+  .badges {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 2px 0 0;
+  }
+  .badge {
+    position: relative;
+    border-radius: 9px;
+    padding: 7px 2px 6px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,.16);
+    overflow: hidden;
+  }
+  .badge .num {
+    display: block;
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 22px; font-weight: 800; line-height: 1;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge .lab {
+    display: block; margin-top: 3px;
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 7.5px; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  }
+  .badge.off {
+    filter: grayscale(1);
+    opacity: .32;
+    box-shadow: none;
+  }
+  .b100 { background: #f1ac04; }
+  .b200 { background: #296c96; }
+  .b300 { background: #a6443e; }
+  .b400 { background: #6c64be; }
+  .b500 { background: #199065; }
+  .badge-note { margin: 12px 0 0; text-align: center; font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- schedule ---------- */
+  .plan-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; color: var(--ink);
+    padding: 7px 0;
+    flex-wrap: wrap;
+  }
+  .plan-row > .k { color: var(--muted); min-width: 64px; }
+  .plan-row input[type="date"], .plan-row select {
+    border: 1px solid var(--line);
+    background: var(--page);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    outline: none;
+  }
+  .plan-row select { padding-right: 4px; }
+
+  .today-line {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 12px;
+    background: var(--page);
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .today-line .tag {
+    font-size: 11.5px; font-weight: 800; color: var(--green);
+    background: rgba(77,179,80,.13);
+    border-radius: 999px; padding: 3px 8px; flex: none;
+  }
+  .today-line .nm {
+    flex: 1; min-width: 0; font-size: 15px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .today-line .go {
+    flex: none; font-size: 13.5px; font-weight: 700; color: var(--green);
+  }
+  .today-line.done .nm { color: var(--muted); }
+
+  /* ---------- book list ---------- */
+  .sec-title {
+    font-size: 14px; font-weight: 700; color: var(--muted);
+    margin: 6px 4px 8px;
+  }
+  .bk {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%;
+    padding: 13px 4px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .bk:last-child { border-bottom: 0; }
+  .bk .nm { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bk .ct { flex: none; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bk .ct.done { color: var(--green); font-weight: 700; }
+  .bk .cw { color: var(--muted); font-size: 18px; line-height: 1; flex: none; }
+
+  /* ---------- message list ---------- */
+  .msg {
+    display: flex; align-items: stretch; gap: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .msg-open {
+    flex: 1; min-width: 0;
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 14px 6px 14px 2px;
+    text-align: left;
+  }
+  .msg-num {
+    flex: none; min-width: 26px;
+    font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .msg.read .msg-num { color: var(--green); }
+  .msg-title { font-size: 15.5px; line-height: 1.45; }
+  .msg-read {
+    flex: none; width: 46px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; color: var(--track);
+  }
+  .msg.read .msg-read { color: var(--green); }
+  .msg-sec { font-size: 13px; font-weight: 700; color: var(--muted); padding: 16px 2px 6px; }
+
+  /* ---------- reader ---------- */
+  .rd { max-width: 720px; margin: 0 auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+  .rd-head { padding: 24px 20px 0; }
+  .rd-kicker { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; color: var(--green); letter-spacing: .02em; }
+  .rd-title { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; }
+  .rd-rule { width: 28px; height: 2px; background: var(--green); opacity: .5; margin: 16px 0 0; border-radius: 2px; }
+  .rd-body {
+    padding: 22px 20px 8px;
+    font-size: var(--rd-size);
+    line-height: 1.9;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .rd-p { margin: 0 0 1.05em; }
+  .rd-h1 { font-size: .96em; font-weight: 800; margin: 2.1em 0 .75em; line-height: 1.5; }
+  .rd-h2 { font-size: .9em; font-weight: 700; margin: 1.7em 0 .55em; line-height: 1.5; }
+  .rd-h3 { font-size: .86em; font-weight: 700; color: var(--muted); margin: 1.5em 0 .5em; line-height: 1.5; }
+  .rd-ref {
+    font-size: 12.5px; line-height: 1.65; color: var(--muted); font-weight: 600;
+    margin: 0 0 1.9em; padding-left: 11px; border-left: 2px solid var(--track);
+  }
+  .rd-loading { padding: 60px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+  .rd-foot {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: var(--page);
+    border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .rd-foot-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; }
+  .rd-nav {
+    appearance: none; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 14px; font-weight: 700; white-space: nowrap;
+  }
+  .rd-nav[disabled] { opacity: .35; }
+  .rd-done {
+    flex: 1; border-radius: 10px; padding: 12px 10px;
+    background: var(--green); color: #fff; font-size: 15px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rd-done.on { background: var(--card); color: var(--green); border: 1px solid var(--line); }
+
+  .font-btn {
+    width: 38px; height: 34px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #fff;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 8px);
+    background: #2C2C2C; color: #fff;
+    font-size: 13.5px; font-weight: 600;
+    padding: 9px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+    z-index: 40; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: .95; transform: translate(-50%, 0); }
+
+  .empty { padding: 30px 8px; text-align: center; color: var(--muted); font-size: 14px; }
+  .chips { display: flex; gap: 8px; margin-top: 14px; }
+  .chip {
+    flex: 1; text-align: center;
+    border: 1px solid var(--line); background: var(--page);
+    border-radius: 10px; padding: 10px 6px;
+    font-size: 13.5px; font-weight: 700; color: var(--ink);
+  }
+  .chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+</style>
+</head>
+<body>
+  <header class="appbar">
+    <button type="button" class="ab-back" id="abBack" aria-label="뒤로">‹</button>
+    <h1 class="ab-title" id="abTitle">500 라이프 스타디</h1>
+    <div class="ab-side" id="abSide"></div>
+  </header>
+
+  <!-- ============ 홈 ============ -->
+  <main class="page" id="viewHome">
+    <section class="card">
+      <h2>전체 추구 현황</h2>
+      <div class="statrow">
+        <span>총 읽은 메시지<b id="totalRead">0</b></span>
+        <span>다음 목표<b id="nextGoal">100</b></span>
+      </div>
+      <div class="bar"><i id="totalBar" style="width:0%"></i></div>
+    </section>
+
+    <section class="card">
+      <h2>읽기 일정</h2>
+      <div class="plan-row">
+        <span class="k">시작일</span>
+        <input type="date" id="startDate">
+        <button type="button" class="chip" id="resetPlan" style="flex:none;padding:5px 10px;font-size:12px;">초기화</button>
+      </div>
+      <div class="plan-row">
+        <span class="k">하루 분량</span>
+        <span>구약</span>
+        <select id="paceOt">
+          <option value="1">1편</option><option value="2">2편</option><option value="3">3편</option>
+          <option value="4">4편</option><option value="5">5편</option>
+        </select>
+        <span>· 신약</span>
+        <select id="paceNt">
+          <option value="1">1편</option><option value="2">2편</option><option value="3">3편</option>
+          <option value="4">4편</option><option value="5">5편</option>
+        </select>
+      </div>
+      <div class="today-line" id="otToday">
+        <span class="tag">오늘 구약</span>
+        <span class="nm" id="otTodayName">창세기 1번</span>
+        <button type="button" class="go" id="otTodayGo">본문 ›</button>
+      </div>
+      <div class="today-line" id="ntToday">
+        <span class="tag">오늘 신약</span>
+        <span class="nm" id="ntTodayName">마태복음 1번</span>
+        <button type="button" class="go" id="ntTodayGo">본문 ›</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>라이프 스타디 신구약 추구 현황</h2>
+      <div class="sub-label">구약 라이프 스타디</div>
+      <div class="bar slim"><i id="otBar" style="width:0%"></i></div>
+      <div class="pct" id="otPct">0 / 862 (0.0%)</div>
+      <div class="sub-label">신약 라이프 스타디</div>
+      <div class="bar slim"><i id="ntBar" style="width:0%"></i></div>
+      <div class="pct" id="ntPct">0 / 1117 (0.0%)</div>
+      <div class="linkrow"><button type="button" id="goBooks">권별 현황</button></div>
+    </section>
+
+    <section class="card">
+      <h2>달성 배지</h2>
+      <div class="badges" id="badges"></div>
+      <p class="badge-note" id="badgeNote"></p>
+    </section>
+  </main>
+
+  <!-- ============ 권별 현황 ============ -->
+  <main class="page hidden" id="viewBooks">
+    <div class="sec-title">구약 (20권)</div>
+    <div id="otBooks"></div>
+    <div class="sec-title" style="margin-top:20px;">신약 (21권)</div>
+    <div id="ntBooks"></div>
+  </main>
+
+  <!-- ============ 메시지 목록 ============ -->
+  <main class="page hidden" id="viewMsgs">
+    <div id="msgHead"></div>
+    <div id="msgList"></div>
+  </main>
+
+  <!-- ============ 본문 ============ -->
+  <main class="rd hidden" id="viewReader">
+    <div id="rdContent"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script src="ls-data-index.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 책 구성 (실제 메시지 데이터와 같은 편수) ---------- */
+  const OT_BOOKS = [
+    { id: "gen", name: "창세기", total: 120, init: 120 },
+    { id: "exo", name: "출애굽기", total: 185, init: 37 },
+    { id: "lev", name: "레위기", total: 64, init: 0 },
+    { id: "num", name: "민수기", total: 53, init: 0 },
+    { id: "deu", name: "신명기", total: 30, init: 0 },
+    { id: "jos", name: "여호수아기", total: 15, init: 0 },
+    { id: "jdg", name: "사사기", total: 10, init: 0 },
+    { id: "rut", name: "룻기", total: 8, init: 0 },
+    { id: "sam", name: "사무엘기 상·하", total: 38, init: 0 },
+    { id: "kgs", name: "열왕기 상·하", total: 23, init: 0 },
+    { id: "chr", name: "역대기·에스라·느헤미야·에스더", total: 25, init: 0 },
+    { id: "job", name: "욥기", total: 38, init: 0 },
+    { id: "psa", name: "시편", total: 45, init: 0 },
+    { id: "pro", name: "잠언·전도서·아가", total: 20, init: 0 },
+    { id: "isa", name: "이사야서", total: 54, init: 0 },
+    { id: "jer", name: "예레미야·예레미야애가", total: 44, init: 0 },
+    { id: "eze", name: "에스겔서", total: 24, init: 0 },
+    { id: "dan", name: "다니엘서", total: 17, init: 0 },
+    { id: "min", name: "소신언서", total: 34, init: 0 },
+    { id: "zec", name: "스가랴서", total: 15, init: 0 }
+  ];
+
+  const NT_BOOKS = [
+    { id: "mat", name: "마태복음", total: 72, init: 72 },
+    { id: "mrk", name: "마가복음", total: 70, init: 70 },
+    { id: "luk", name: "누가복음", total: 79, init: 76 },
+    { id: "jhn", name: "요한복음", total: 51, init: 0 },
+    { id: "act", name: "사도행전", total: 72, init: 0 },
+    { id: "rom", name: "로마서", total: 69, init: 0 },
+    { id: "1co", name: "고린도전서", total: 69, init: 0 },
+    { id: "2co", name: "고린도후서", total: 59, init: 0 },
+    { id: "gal", name: "갈라디아서", total: 46, init: 0 },
+    { id: "eph", name: "에베소서", total: 97, init: 0 },
+    { id: "phi", name: "빌립보서", total: 62, init: 0 },
+    { id: "col", name: "골로새서", total: 65, init: 0 },
+    { id: "the", name: "데살로니가전후서", total: 31, init: 0 },
+    { id: "tim", name: "디모데전후서·디도서·빌레몬서", total: 28, init: 0 },
+    { id: "heb", name: "히브리서", total: 69, init: 0 },
+    { id: "jas", name: "야고보서", total: 14, init: 0 },
+    { id: "1pe", name: "베드로전서", total: 34, init: 0 },
+    { id: "2pe", name: "베드로후서", total: 13, init: 0 },
+    { id: "joh", name: "요한서신", total: 44, init: 0 },
+    { id: "jud", name: "유다서", total: 5, init: 0 },
+    { id: "rev", name: "요한계시록", total: 68, init: 0 }
+  ];
+
+  const MILESTONES = [100, 200, 300, 400, 500, 750, 1000, 1500, 1979];
+  const BADGES = [100, 200, 300, 400, 500];
+
+  const K_BOOK = "l500_book_";
+  const K_START = "l500_start";
+  const K_PACE_OT = "l500_pace_ot";
+  const K_PACE_NT = "l500_pace_nt";
+  const K_FONT = "l500_font";
+
+  /* ---------- 날짜 ---------- */
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function getStartDate() {
+    const s = localStorage.getItem(K_START);
+    return (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) ? s : todayStr();
+  }
+
+  function dayIndex() {
+    const [y, m, d] = getStartDate().split("-").map(Number);
+    const start = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((today - start) / 86400000));
+  }
+
+  function getPace(key) {
+    const n = parseInt(localStorage.getItem(key) || "1", 10);
+    return (n >= 1 && n <= 5) ? n : 1;
+  }
+
+  /* ---------- 진도 ---------- */
+  function bookRead(b) {
+    const saved = localStorage.getItem(K_BOOK + b.id);
+    if (saved === null) return b.init;
+    const n = parseInt(saved, 10);
+    return isNaN(n) ? b.init : Math.max(0, Math.min(b.total, n));
+  }
+
+  function setBookRead(b, v) {
+    localStorage.setItem(K_BOOK + b.id, String(Math.max(0, Math.min(b.total, v))));
+  }
+
+  function bookById(gid) {
+    return OT_BOOKS.find((b) => b.id === gid) || NT_BOOKS.find((b) => b.id === gid) || null;
+  }
+
+  function firstUnread(books) {
+    let acc = 0;
+    for (const b of books) {
+      const r = bookRead(b);
+      if (r < b.total) return acc + r + 1;
+      acc += b.total;
+    }
+    return acc;
+  }
+
+  function findByCumulative(books, idx) {
+    let acc = 0;
+    for (const b of books) {
+      if (idx <= acc + b.total) return { book: b, msg: Math.max(1, idx - acc) };
+      acc += b.total;
+    }
+    const last = books[books.length - 1];
+    return { book: last, msg: last.total };
+  }
+
+  function fmtRange(books, start, end) {
+    const s = findByCumulative(books, start);
+    const e = findByCumulative(books, end);
+    if (s.book.id === e.book.id) {
+      if (s.msg === e.msg) return `${e.book.name} ${e.msg}번`;
+      return `${s.book.name} ${s.msg}~${e.msg}번`;
+    }
+    return `${s.book.name} ${s.msg}번 ~ ${e.book.name} ${e.msg}번`;
+  }
+
+  /* ---------- 데이터 ---------- */
+  const IDX = window.LSIDX || null;
+  const packPromise = {};
+  const groupCache = {};
+  const flatCache = {};
+
+  function idxOf(gid) {
+    if (!IDX || !IDX.books) return null;
+    return IDX.books.find((b) => b.id === gid) || null;
+  }
+
+  function loadPack(gid) {
+    if (packPromise[gid]) return packPromise[gid];
+    const meta = idxOf(gid);
+    const packName = (meta && meta.p) ? meta.p : gid;
+    packPromise[gid] = new Promise((resolve, reject) => {
+      if (window.LSP && window.LSP[gid]) { resolve(); return; }
+      const s = document.createElement("script");
+      s.src = "ls-data-" + packName + ".js";
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("pack"));
+      document.head.appendChild(s);
+    });
+    return packPromise[gid];
+  }
+
+  async function getGroup(gid) {
+    if (groupCache[gid]) return groupCache[gid];
+    await loadPack(gid);
+    const raw = (window.LSP || {})[gid];
+    if (!raw) throw new Error("nodata");
+    let data = raw.data;
+    if (!data) {
+      const bin = atob(raw.b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (typeof DecompressionStream === "undefined") throw new Error("nodecomp");
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      data = JSON.parse(await new Response(stream).text());
+      raw.data = data;
+    }
+    groupCache[gid] = data;
+    return data;
+  }
+
+  function flatten(gid, g) {
+    if (flatCache[gid]) return flatCache[gid];
+    const meta = idxOf(gid);
+    const out = [];
+    const order = meta ? meta.srcs.map((s) => s.id) : Object.keys(g.srcs);
+    order.forEach((sid) => {
+      const b = g.srcs[sid];
+      if (!b) return;
+      b.m.forEach((m, i) => {
+        out.push({ g: out.length + 1, book: b.n, num: i + 1, title: m[0], paras: m[2] });
+      });
+    });
+    flatCache[gid] = out;
+    return out;
+  }
+
+  /* ---------- 화면 ---------- */
+  const views = ["viewHome", "viewBooks", "viewMsgs", "viewReader"];
+  let current = "viewHome";
+  let scrolls = {};
+  let bookScroll = 0;
+
+  function show(view, title, backTo) {
+    if (view !== current) scrolls[current] = window.scrollY;
+    views.forEach((v) => document.getElementById(v).classList.toggle("hidden", v !== view));
+    current = view;
+    document.getElementById("abTitle").textContent = title;
+    const back = document.getElementById("abBack");
+    back.classList.toggle("show", view !== "viewHome");
+    back.onclick = backTo || goHome;
+    window.scrollTo(0, scrolls[view] || 0);
+  }
+
+  function cumBefore(books, book) {
+    let acc = 0;
+    for (const b of books) {
+      if (b.id === book.id) return acc;
+      acc += b.total;
+    }
+    return 0;
+  }
+
+  function goHome() {
+    show("viewHome", "500 라이프 스타디");
+    renderHome();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ---------- 홈 ---------- */
+  function renderHome() {
+    const otTotal = OT_BOOKS.reduce((s, b) => s + b.total, 0);
+    const otRead = OT_BOOKS.reduce((s, b) => s + bookRead(b), 0);
+    const ntTotal = NT_BOOKS.reduce((s, b) => s + b.total, 0);
+    const ntRead = NT_BOOKS.reduce((s, b) => s + bookRead(b), 0);
+    const allRead = otRead + ntRead;
+    const allTotal = otTotal + ntTotal;
+
+    const goal = MILESTONES.find((m) => allRead < m) || allTotal;
+    document.getElementById("totalRead").textContent = allRead.toLocaleString();
+    document.getElementById("nextGoal").textContent = allRead >= allTotal ? "완독" : goal.toLocaleString();
+    const pct = allRead >= allTotal ? 100 : Math.round((allRead / goal) * 100);
+    document.getElementById("totalBar").style.width = Math.min(100, pct) + "%";
+
+    const otPct = ((otRead / otTotal) * 100).toFixed(1);
+    const ntPct = ((ntRead / ntTotal) * 100).toFixed(1);
+    document.getElementById("otBar").style.width = otPct + "%";
+    document.getElementById("ntBar").style.width = ntPct + "%";
+    document.getElementById("otPct").textContent = `${otRead.toLocaleString()} / ${otTotal.toLocaleString()} (${otPct}%)`;
+    document.getElementById("ntPct").textContent = `${ntRead.toLocaleString()} / ${ntTotal.toLocaleString()} (${ntPct}%)`;
+
+    // 오늘의 메시지
+    const day = dayIndex();
+    const otPace = getPace(K_PACE_OT);
+    const ntPace = getPace(K_PACE_NT);
+    document.getElementById("startDate").value = getStartDate();
+    document.getElementById("paceOt").value = String(otPace);
+    document.getElementById("paceNt").value = String(ntPace);
+
+    const otSched = day * otPace + 1;
+    const ntSched = day * ntPace + 1;
+    const otStart = Math.max(otSched, firstUnread(OT_BOOKS));
+    const ntStart = Math.max(ntSched, firstUnread(NT_BOOKS));
+    const otEnd = Math.min(otStart + otPace - 1, otTotal);
+    const ntEnd = Math.min(ntStart + ntPace - 1, ntTotal);
+
+    const otName = otStart > otTotal ? "구약 완독" : fmtRange(OT_BOOKS, otStart, otEnd);
+    const ntName = ntStart > ntTotal ? "신약 완독" : fmtRange(NT_BOOKS, ntStart, ntEnd);
+    document.getElementById("otTodayName").textContent = otName;
+    document.getElementById("ntTodayName").textContent = ntName;
+    document.getElementById("otToday").classList.toggle("done", otStart > otTotal);
+    document.getElementById("ntToday").classList.toggle("done", ntStart > ntTotal);
+    today.ot = otStart;
+    today.nt = ntStart;
+
+    // 배지
+    const holder = document.getElementById("badges");
+    holder.innerHTML = BADGES.map((n) => {
+      const on = allRead >= n;
+      return `<div class="badge b${n}${on ? "" : " off"}"><span class="num">${n}</span><span class="lab">LIFE-STUDIES</span></div>`;
+    }).join("");
+    const nextBadge = BADGES.find((n) => allRead < n);
+    document.getElementById("badgeNote").textContent = nextBadge
+      ? `${nextBadge}편 배지까지 ${nextBadge - allRead}편 남았어요`
+      : "500편 배지까지 모두 모았어요 🎉";
+  }
+
+  const today = { ot: 1, nt: 1 };
+
+  /* ---------- 권별 현황 ---------- */
+  function renderBooks() {
+    const build = (books) => books.map((b) => {
+      const r = bookRead(b);
+      const done = r >= b.total;
+      return `<button type="button" class="bk" data-gid="${b.id}">`
+        + `<span class="nm">${esc(b.name)}</span>`
+        + `<span class="ct${done ? " done" : ""}">${r} / ${b.total}</span>`
+        + `<span class="cw">›</span></button>`;
+    }).join("");
+    document.getElementById("otBooks").innerHTML = build(OT_BOOKS);
+    document.getElementById("ntBooks").innerHTML = build(NT_BOOKS);
+  }
+
+  document.getElementById("viewBooks").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-gid]");
+    if (!btn) return;
+    bookScroll = window.scrollY;
+    openBook(btn.dataset.gid);
+  });
+
+  /* ---------- 메시지 목록 ---------- */
+  let currentBook = null;
+
+  function openBook(gid) {
+    currentBook = gid;
+    renderMsgs();
+    show("viewMsgs", bookById(gid).name, () => {
+      show("viewBooks", "권별 현황");
+      renderBooks();
+      window.scrollTo(0, bookScroll);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function renderMsgs() {
+    const gid = currentBook;
+    const book = bookById(gid);
+    const meta = idxOf(gid);
+    const read = bookRead(book);
+    const head = document.getElementById("msgHead");
+    const list = document.getElementById("msgList");
+
+    head.innerHTML = `<div class="card" style="margin-bottom:6px;">`
+      + `<h2 style="margin-bottom:10px;">${esc(book.name)}</h2>`
+      + `<div class="pct" style="text-align:center;margin-top:0;">${read} / ${book.total}편 읽음</div>`
+      + `<div class="bar slim"><i style="width:${Math.round((read / book.total) * 100)}%"></i></div>`
+      + `</div>`;
+
+    if (!meta) {
+      list.innerHTML = `<div class="empty">본문 목록을 불러오지 못했어요.</div>`;
+      return;
+    }
+
+    let html = "";
+    let cum = 0;
+    meta.srcs.forEach((src) => {
+      if (meta.srcs.length > 1) html += `<div class="msg-sec">${esc(src.name)} · ${src.c}편</div>`;
+      src.ti.forEach((title) => {
+        cum += 1;
+        const isRead = cum <= read;
+        html += `<div class="msg${isRead ? " read" : ""}">`
+          + `<button type="button" class="msg-open" data-n="${cum}">`
+          + `<span class="msg-num">${cum}</span>`
+          + `<span class="msg-title">${esc(title || "(제목 없음)")}</span></button>`
+          + `<button type="button" class="msg-read" data-mark="${cum}" aria-label="${cum}번까지 읽음">${isRead ? "✓" : "○"}</button>`
+          + `</div>`;
+      });
+    });
+    list.innerHTML = html;
+  }
+
+  document.getElementById("viewMsgs").addEventListener("click", (e) => {
+    const mark = e.target.closest("[data-mark]");
+    if (mark) {
+      const n = parseInt(mark.dataset.mark, 10);
+      const book = bookById(currentBook);
+      const cur = bookRead(book);
+      if (n <= cur) { toast("이미 읽음이에요"); return; }
+      setBookRead(book, n);
+      toast(`${book.name} ${n}번까지 읽음으로 표시했어요`);
+      renderMsgs();
+      return;
+    }
+    const open = e.target.closest("[data-n]");
+    if (open) openReader(currentBook, parseInt(open.dataset.n, 10) - 1);
+  });
+
+  /* ---------- 본문 ---------- */
+  let reader = { gid: null, i: 0, list: null };
+
+  function getFont() {
+    const n = parseInt(localStorage.getItem(K_FONT) || "17", 10);
+    return (n >= 14 && n <= 26) ? n : 17;
+  }
+
+  function applyFont() {
+    document.documentElement.style.setProperty("--rd-size", getFont() + "px");
+  }
+
+  function openReader(gid, i) {
+    reader = { gid, i: Math.max(0, i), list: null };
+    const book = bookById(gid);
+    show("viewReader", book ? book.name : "본문", () => { openBook(gid); });
+    document.getElementById("rdContent").innerHTML = `<div class="rd-loading">본문을 불러오는 중…</div>`;
+    loadReader();
+    window.scrollTo(0, 0);
+  }
+
+  async function loadReader() {
+    try {
+      const g = await getGroup(reader.gid);
+      reader.list = flatten(reader.gid, g);
+    } catch (err) {
+      document.getElementById("rdContent").innerHTML = `<div class="rd-loading">본문을 불러오지 못했어요.<br>잠시 뒤에 다시 열어 주세요.</div>`;
+      return;
+    }
+    renderReader(true);
+  }
+
+  function paraHtml(p) {
+    const t = p[0], text = esc(p[1]);
+    if (t === "h1") return `<p class="rd-h1">${text}</p>`;
+    if (t === "h2") return `<p class="rd-h2">${text}</p>`;
+    if (t === "h3") return `<p class="rd-h3">${text}</p>`;
+    if (t === "ref") return `<p class="rd-ref">${text}</p>`;
+    return `<p class="rd-p">${text}</p>`;
+  }
+
+  function renderReader(resetScroll) {
+    const keep = window.scrollY;
+    const el = document.getElementById("rdContent");
+    const msgs = reader.list;
+    if (!msgs || !msgs.length) { el.innerHTML = `<div class="rd-loading">본문을 찾지 못했어요.</div>`; return; }
+    reader.i = Math.max(0, Math.min(reader.i, msgs.length - 1));
+    const book = bookById(reader.gid);
+    const read = bookRead(book);
+    const m = msgs[reader.i];
+    const isRead = m.g <= read;
+    applyFont();
+
+    el.innerHTML = `
+      <div class="rd-head">
+        <p class="rd-kicker">${esc(book.name)} ${m.g}번 · ${isRead ? "읽음" : "읽지 않음"}</p>
+        <h1 class="rd-title">${esc(m.title || "(제목 없음)")}</h1>
+        <div class="rd-rule"></div>
+      </div>
+      <div class="rd-body">${(m.paras || []).map(paraHtml).join("")}</div>
+      <div class="rd-foot"><div class="rd-foot-inner">
+        <button type="button" class="rd-nav" id="rdPrev"${reader.i === 0 ? " disabled" : ""}>이전</button>
+        <button type="button" class="rd-done${isRead ? " on" : ""}" id="rdDone">${isRead ? `읽음 ✓ (${m.g}번)` : "읽음 표시 (완료)"}</button>
+        <button type="button" class="rd-nav" id="rdNext"${reader.i >= msgs.length - 1 ? " disabled" : ""}>다음</button>
+      </div></div>
+    `;
+
+    document.getElementById("rdPrev").onclick = () => {
+      if (reader.i > 0) { reader.i -= 1; renderReader(true); }
+    };
+    document.getElementById("rdNext").onclick = () => {
+      if (reader.i < msgs.length - 1) { reader.i += 1; renderReader(true); }
+    };
+    document.getElementById("rdDone").onclick = () => {
+      const cur = bookRead(book);
+      if (m.g <= cur) { toast("이미 읽음으로 표시되어 있어요"); return; }
+      setBookRead(book, m.g);
+      toast(`${book.name} ${m.g}번까지 읽음으로 표시했어요`);
+      renderReader(false);
+    };
+
+    document.getElementById("abTitle").textContent = `${m.book} ${m.num}번`;
+    if (resetScroll) window.scrollTo(0, 0);
+    else window.scrollTo(0, Math.min(keep, document.body.scrollHeight));
+  }
+
+  /* ---------- 홈 이벤트 ---------- */
+  document.getElementById("goBooks").onclick = () => {
+    renderBooks();
+    show("viewBooks", "권별 현황");
+    window.scrollTo(0, 0);
+  };
+
+  document.getElementById("startDate").onchange = (e) => {
+    const v = e.target.value;
+    if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      localStorage.setItem(K_START, v);
+      renderHome();
+    }
+  };
+
+  document.getElementById("resetPlan").onclick = () => {
+    localStorage.removeItem(K_START);
+    localStorage.setItem(K_PACE_OT, "1");
+    localStorage.setItem(K_PACE_NT, "1");
+    renderHome();
+    toast("오늘부터 다시 시작해요");
+  };
+
+  document.getElementById("paceOt").onchange = (e) => {
+    localStorage.setItem(K_PACE_OT, e.target.value);
+    renderHome();
+  };
+
+  document.getElementById("paceNt").onchange = (e) => {
+    localStorage.setItem(K_PACE_NT, e.target.value);
+    renderHome();
+  };
+
+  document.getElementById("otTodayGo").onclick = () => {
+    if (today.ot > OT_BOOKS.reduce((s, b) => s + b.total, 0)) { toast("구약을 모두 읽었어요"); return; }
+    const f = findByCumulative(OT_BOOKS, today.ot);
+    openReader(f.book.id, today.ot - 1 - cumBefore(OT_BOOKS, f.book));
+  };
+
+  document.getElementById("ntTodayGo").onclick = () => {
+    if (today.nt > NT_BOOKS.reduce((s, b) => s + b.total, 0)) { toast("신약을 모두 읽었어요"); return; }
+    const f = findByCumulative(NT_BOOKS, today.nt);
+    openReader(f.book.id, today.nt - 1 - cumBefore(NT_BOOKS, f.book));
+  };
+
+  applyFont();
+  renderHome();
+})();
+</script>
+</body>
+</html>
