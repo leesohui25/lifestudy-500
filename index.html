@@ -2082,7 +2082,7 @@
           rows += '<div class="msg-row' + (isRead ? " read" : "") + (isNext ? " next" : "") + '">'
             + '<button type="button" class="msg-open" data-n="' + n + '">'
             + '<span class="msg-num">' + n + "</span>"
-            + '<span class="msg-title">' + esc(title || "(제목 없음)") + "</span>"
+            + '<span class="msg-title">' + esc(title || (book.name + " " + n + "번")) + "</span>"
             + "</button>"
             + '<button type="button" class="msg-check' + (isRead ? " on" : "") + '" data-mark="' + n + '" aria-label="' + n + '번까지 읽음">' + (isRead ? "✓" : "○") + "</button>"
             + "</div>";
@@ -2199,6 +2199,27 @@
     }
   }
 
+  function rdFirstHeading(paras) {
+    const arr = paras || [];
+    for (let i = 0; i < arr.length && i < 8; i += 1) {
+      const p = arr[i];
+      if (p && (p[0] === "h1" || p[0] === "h2" || p[0] === "h3")) {
+        const t = String(p[1] || "").trim();
+        if (t) return t;
+      }
+    }
+    return "";
+  }
+  /* 제목이 빈 편은 첫 소제목, 그것도 없으면 `창세기 1번`처럼 표시한다 */
+  function rdTitleText(book, m) {
+    const t = String((m && m.title) || "").trim();
+    if (t) return t;
+    const h = rdFirstHeading(m && m.paras);
+    if (h) return h;
+    const nm = (book && book.name) || (m && m.book) || "";
+    return (nm ? nm + " " : "") + ((m && m.g) || "") + "번";
+  }
+
   function renderReader() {
     const el = document.getElementById("viewReader");
     const book = bookById(reader.gid);
@@ -2295,7 +2316,7 @@
     content.innerHTML = ''
       + '<div class="rd-head">'
       +   '<p class="rd-kicker">' + esc(book.name) + " " + m.g + "번 · " + (isRead ? "읽음" : "읽지 않음") + (srcMeta && srcMeta.name !== book.name ? " · " + esc(srcMeta.name) + " " + m.num + "번" : "") + "</p>"
-      +   '<h1 class="rd-title">' + esc(m.title || "(제목 없음)") + "</h1>"
+      +   '<h1 class="rd-title">' + esc(rdTitleText(book, m)) + "</h1>"
       +   '<div class="rd-rule"></div>'
       + "</div>"
       + '<div class="rd-body">' + (m.paras || []).map(paraHtml).join("") + "</div>";
