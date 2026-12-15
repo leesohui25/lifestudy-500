@@ -1555,7 +1555,7 @@
     $("recY").innerHTML = ticks.map((v) => "<span>" + v + "</span>").join("");
     $("recGrid").innerHTML = ticks.map(() => "<i></i>").join("");
     $("recBars").innerHTML = vals.map((v) => {
-      const h = Math.round((v / top) * 100);
+      const h = Math.round((v / top) * 104);
       return '<div class="barcol"><span class="cbar" style="height:' + h + 'px"></span></div>';
     }).join("");
     $("recX").innerHTML = weeks.map((w) => "<span>" + (w.s.getMonth() + 1) + "/" + w.s.getDate() + "</span>").join("");
