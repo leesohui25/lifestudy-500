@@ -535,6 +535,7 @@
 
   /* 본문 스크롤 진행률 */
   .rd-prog { position: fixed; left: 0; right: 0; top: var(--top-h); height: 3px; z-index: 31; pointer-events: none; }
+  html[data-wide] .rd-prog { left: 50%; right: auto; width: 430px; max-width: 100%; transform: translateX(-50%); }
   .rd-prog > i {
     display: block; height: 100%; width: 0; background: var(--green);
     border-radius: 0 2px 2px 0; transition: width .06s linear;
@@ -902,6 +903,7 @@
     1750: "#4B6EA6", 1979: "#0D6B45"
   };
   const FONT_STEPS = [15, 17, 20];
+  const KIND_RANK = { ot: 0, nt: 1, book: 2 };
   const COLORS = ["#F2AB03", "#009146", "#2F6BEB", "#D0453E", "#7A5CD6"];
 
   const K_BOOK = "l500_book_";
@@ -1786,7 +1788,7 @@
         rows.push({ d: d, s: s, e: e, kind: x.k, books: x.books, done: x.read >= e, cur: (x.read < e && x.read >= s - 1) });
       }
     });
-    rows.sort((a, b) => (a.d - b.d) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
+    rows.sort((a, b) => (a.d - b.d) || (KIND_RANK[a.kind] - KIND_RANK[b.kind]));
     rows.forEach((r, i) => {
       if (!r.cur) return;
       for (let j = i + 1; j < rows.length; j++) {
@@ -1794,12 +1796,17 @@
       }
     });
 
-    const startY = parseYmd(startOf(p)) || new Date();
+    // 오늘 기준: 현재 분량의 날짜는 미래로 넘어가지 않게 잡는다.
+    const sched = parseYmd(startOf(p)) || new Date();
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const schedBase = new Date(sched.getFullYear(), sched.getMonth(), sched.getDate() + baseDay);
+    const anchor = schedBase.getTime() < todayMid.getTime() ? schedBase : todayMid;
     const todayY = todayStr();
     let html = '<div class="ed-list">';
     if (from > 0) html += '<button type="button" class="ed-more" data-more="up">이전 분량 더 보기</button>';
     rows.forEach((r) => {
-      const dt = new Date(startY.getFullYear(), startY.getMonth(), startY.getDate() + r.d);
+      const dt = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + (r.d - baseDay));
       const isToday = ymd(dt) === todayY;
       html += '<div class="ed-row' + (r.cur ? " cur" : "") + (r.next ? " next" : "") + '">'
         + '<button type="button" class="chk' + (r.done ? " on" : "") + '" data-chk="' + r.kind + ":" + r.s + ":" + r.e + '" aria-label="읽음 표시">' + (r.done ? "✓" : "") + "</button>"
