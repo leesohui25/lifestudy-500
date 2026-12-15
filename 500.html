@@ -1048,7 +1048,9 @@
     const scope = p.scope || "both";
     if (scope === "ot" || scope === "both") {
       const pace = planPaceOt(p);
-      let s = Math.max(day * pace + 1, firstUnread(OT_BOOKS));
+      const un = firstUnread(OT_BOOKS);
+      let s = Math.max(day * pace + 1, un);
+      if (s > OT_TOTAL) s = un;
       if (s <= OT_TOTAL) {
         const e = Math.min(s + pace - 1, OT_TOTAL);
         out.push({ scope: "ot", start: s, end: e, label: fmtRange(OT_BOOKS, s, e) });
@@ -1056,7 +1058,9 @@
     }
     if (scope === "nt" || scope === "both") {
       const pace = planPaceNt(p);
-      let s = Math.max(day * pace + 1, firstUnread(NT_BOOKS));
+      const un = firstUnread(NT_BOOKS);
+      let s = Math.max(day * pace + 1, un);
+      if (s > NT_TOTAL) s = un;
       if (s <= NT_TOTAL) {
         const e = Math.min(s + pace - 1, NT_TOTAL);
         out.push({ scope: "nt", start: s, end: e, label: fmtRange(NT_BOOKS, s, e) });
@@ -1067,7 +1071,9 @@
       if (books.length) {
         const b = books[0];
         const pace = p.pace || planPaceOt(p);
-        let s = Math.max(day * pace + 1, bookRead(b) + 1);
+        const un = firstUnread(books);
+        let s = Math.max(day * pace + 1, un);
+        if (s > b.total) s = un;
         if (s <= b.total) {
           const e = Math.min(s + pace - 1, b.total);
           const label = (s === e) ? (b.name + " " + e + "번") : (b.name + " " + s + "~" + e + "번");
