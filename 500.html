@@ -1509,11 +1509,21 @@
 
   function planStatus(p) {
     const items = planToday(p);
-    const scopeAll = booksOf(p.scope || "both", p.book);
+    const scopeAll = booksOf(p.kind === "wizard" ? (p.book ? "book" : "both") : (p.scope || "both"), p.book);
     const readAll = sumRead(scopeAll);
     const totalAll = scopeAll.reduce((s, b) => s + b.total, 0);
     if (readAll >= totalAll) return "이 계획의 말씀을 모두 읽었어요 🎉";
-    if (!items.length) return "오늘 읽을 분량이 없어요";
+    if (!items.length) {
+      if (p.kind === "wizard") {
+        const D = wizardDays(p);
+        const now = new Date();
+        for (let i = 1; i <= 7; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+          if (D.indexOf(d.getDay()) >= 0) return "다음 읽기는 " + WKDAYS[d.getDay()] + "요일이에요";
+        }
+      }
+      return "오늘 읽을 분량이 없어요";
+    }
     if (planDoneToday(p)) return "잘하고 있어요! 오늘도 진도를 나갔어요.";
     return "오늘 읽을 말씀 · " + items.map((i) => i.label).join(" · ");
   }
@@ -1531,9 +1541,17 @@
 
   function planButtons(p) {
     const items = planToday(p);
-    const scopeAll = booksOf(p.scope || "both", p.book);
+    const scopeAll = booksOf(p.kind === "wizard" ? (p.book ? "book" : "both") : (p.scope || "both"), p.book);
     const total = scopeAll.reduce((s, b) => s + b.total, 0);
     const finished = sumRead(scopeAll) >= total;
+    if (p.kind === "wizard") {
+      if (!items.length || finished) return "";
+      if (planDoneToday(p)) {
+        return '<button type="button" class="outline" data-read="' + esc(p.id) + '">더 읽기</button>';
+      }
+      return '<button type="button" class="solid" data-read="' + esc(p.id) + '">읽기 시작</button>'
+        + '<button type="button" class="textbtn" data-markdone="' + esc(p.id) + '">읽음 표시</button>';
+    }
     const editBtn = '<button type="button" class="textbtn" data-edit="' + esc(p.id) + '">진도 수정</button>';
     if (!items.length || finished) return editBtn;
     if (planDoneToday(p)) {
