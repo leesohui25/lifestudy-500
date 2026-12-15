@@ -497,11 +497,14 @@
     --green-deep: #63DA9F;
     --shield-off: #2A2C2D;
     --shield-ink: #565A58;
+    --shield-band: #3A3D3B;
+    --shield-band-ink: #6A6E6C;
   }
   @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
       --seg-bg: #26282A; --cur-bg: #16301F; --chk-off: #4B4F4D;
       --green-deep: #63DA9F; --shield-off: #2A2C2D; --shield-ink: #565A58;
+      --shield-band: #3A3D3B; --shield-band-ink: #6A6E6C;
     }
   }
 
@@ -598,25 +601,58 @@
   .rd-fs button.on { background: var(--green-soft); color: var(--green-deep); }
   #scrReader { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
 
-  /* 통계: 막대 그래프 · 두 칸 숫자 · 방패 배지 */
-  .stchart .chart { display: flex; gap: 10px; margin: 16px 0 2px; }
-  .yaxis {
-    width: 20px; height: 100px; display: flex; flex-direction: column; justify-content: space-between;
-    font-size: 10.5px; color: var(--label); font-variant-numeric: tabular-nums; text-align: right;
+  /* 통계: 카드 제목 · 진행률 · 막대 그래프 · 방패 배지 */
+  .bhead {
+    margin: 0; font-size: 19px; font-weight: 600; letter-spacing: .18em; text-indent: .18em;
+    color: var(--ink);
   }
-  .bars { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: flex-end; height: 100px; border-top: 1px solid var(--line); padding-top: 8px; }
-  .barcol { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
-  .cbar { width: 13px; border-radius: 999px; background: var(--green); min-height: 9px; }
-  .cx { font-size: 10.5px; color: var(--label); font-variant-numeric: tabular-nums; }
-  .big2 { display: flex; gap: 10px; margin-top: 20px; }
+  .prow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .pk { font-size: 17px; color: var(--ink); letter-spacing: -0.01em; }
+  .pv { font-size: 19px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pgbar {
+    display: block; height: 14px; margin-top: 11px;
+    border-radius: 999px; background: var(--green-soft); overflow: hidden;
+  }
+  .pgbar > i { display: block; height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width .45s ease; }
+  .pgbar.thin { height: 9px; }
+  .trow { display: block; width: 100%; text-align: left; margin-top: 9px; }
+  .trow .prbarrow { display: flex; align-items: center; gap: 12px; }
+  .trow .pgbar { flex: 1; min-width: 0; }
+  .trow .mchev { flex: none; color: var(--ink-2); display: block; }
+  .trow:active { opacity: .75; }
+  .addprior {
+    display: block; margin: 30px 0 8px; padding-left: 26px;
+    font-size: 16px; font-weight: 700; letter-spacing: .15em;
+    color: var(--green); text-transform: uppercase; text-align: left;
+  }
+  .addprior:active { opacity: .7; }
+  .segpill.wrapc { width: 240px; margin: 16px auto 0; }
+  .chart { display: flex; gap: 12px; margin: 20px 0 2px; }
+  .yaxis {
+    width: 22px; height: 104px; display: flex; flex-direction: column; justify-content: space-between;
+    font-size: 12px; color: var(--label); font-variant-numeric: tabular-nums; text-align: right; line-height: 1;
+  }
+  .plot { flex: 1; min-width: 0; height: 104px; position: relative; }
+  .plot .grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .plot .grid i { display: block; height: 0; border-top: 1px solid var(--line); }
+  .bars {
+    position: absolute; inset: 0; display: flex; gap: 12px;
+    align-items: flex-end; justify-content: space-around;
+  }
+  .barcol { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .cbar { width: 21px; border-radius: 999px; background: var(--green); }
+  .cx { position: absolute; left: 0; right: 0; top: calc(100% + 10px); display: flex; justify-content: space-around; }
+  .cx span { font-size: 12.5px; color: var(--label); font-variant-numeric: tabular-nums; }
+  .chartwrap { position: relative; margin-bottom: 36px; }
+  .big2 { display: flex; gap: 10px; margin-top: 24px; }
   .big2 > div { flex: 1; min-width: 0; }
   .big2 b {
-    display: block; font-size: 30px; font-weight: 700; line-height: 1.05;
+    display: block; font-size: 44px; font-weight: 700; line-height: 1;
     letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink);
   }
-  .big2 span { display: block; margin-top: 6px; font-size: 11.5px; color: var(--label); }
-  .shields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px 8px; margin-top: 15px; }
-  .sh svg { display: block; width: 100%; height: auto; }
+  .big2 span { display: block; margin-top: 10px; font-size: 13.5px; color: var(--label); }
+  .shields4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 10px; margin-top: 19px; }
+  .sh4 svg { display: block; width: 100%; max-width: 84px; height: auto; margin: 0 auto; }
 
   /* 진도 수정 */
   #scrEdit { background: var(--card); }
@@ -703,11 +739,42 @@
 <!-- ================= 통계 ================= -->
 <main class="screen hidden" id="scrStats">
   <div class="body">
-    <section class="card statcard stchart">
-      <div class="sechead">최근 4주 읽기</div>
-      <div class="chart">
-        <div class="yaxis"><span id="chTop">0</span><span>0</span></div>
-        <div class="bars" id="chBars"></div>
+    <section class="card statcard">
+      <h2 class="bhead">전체 진행률</h2>
+      <div class="prow"><span class="pk">500 라이프 스타디 목표</span><span class="pv" id="pgAll">0%</span></div>
+      <div class="pgbar"><i id="pgAllBar"></i></div>
+      <button type="button" class="trow" id="goOt">
+        <div class="prow" style="margin-top:14px;"><span class="pk">구약</span><span class="pv" id="pgOt">0%</span></div>
+        <div class="prbarrow">
+          <span class="pgbar thin"><i id="pgOtBar"></i></span>
+          <svg class="mchev" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 4.6 16.4 12 9 19.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </button>
+      <button type="button" class="trow" id="goNt">
+        <div class="prow" style="margin-top:14px;"><span class="pk">신약</span><span class="pv" id="pgNt">0%</span></div>
+        <div class="prbarrow">
+          <span class="pgbar thin"><i id="pgNtBar"></i></span>
+          <svg class="mchev" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 4.6 16.4 12 9 19.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </button>
+      <button type="button" class="addprior" id="addPrior">이전 읽기 기록 추가</button>
+    </section>
+
+    <section class="card statcard">
+      <h2 class="bhead">최근 진행률</h2>
+      <div class="segpill wrapc" id="recSeg">
+        <button type="button" data-unit="pages">페이지</button>
+        <button type="button" data-unit="msgs">메시지</button>
+      </div>
+      <div class="chartwrap">
+        <div class="chart">
+          <div class="yaxis" id="recY"></div>
+          <div class="plot">
+            <div class="grid" id="recGrid"></div>
+            <div class="bars" id="recBars"></div>
+          </div>
+        </div>
+        <div class="cx" id="recX"></div>
       </div>
       <div class="big2">
         <div><b id="stFour">0</b><span>최근 4주</span></div>
@@ -716,32 +783,17 @@
     </section>
 
     <section class="card statcard">
-      <div class="sechead">전체 통계</div>
+      <h2 class="bhead">전체 통계</h2>
       <div class="big2">
         <div><b id="stTotal">0</b><span>총 읽은 메시지</span></div>
-        <div><b id="stNext">0</b><span>다음 마일스톤까지 남은 메시지</span></div>
-      </div>
-      <div class="bar" style="margin-top:18px;"><i id="stBar" style="width:0%"></i></div>
-      <div class="subrow">
-        <div class="lbl"><span>구약 라이프 스타디</span><b id="stOtTxt">0 / 862</b></div>
-        <div class="bar"><i id="stOtBar" style="width:0%"></i></div>
-      </div>
-      <div class="subrow">
-        <div class="lbl"><span>신약 라이프 스타디</span><b id="stNtTxt">0 / 1,117</b></div>
-        <div class="bar"><i id="stNtBar" style="width:0%"></i></div>
+        <div><b id="stNext">0</b><span>다음 배지까지 남은 메시지</span></div>
       </div>
     </section>
 
     <section class="card statcard">
-      <div class="sechead">마일스톤 배지</div>
-      <div class="shields" id="shields"></div>
-      <p class="badge-note" id="badgeNote"></p>
+      <h2 class="bhead">마일스톤 배지</h2>
+      <div class="shields4" id="shields"></div>
     </section>
-
-    <div class="sechead">권별 현황 · 구약 20권</div>
-    <section class="card bookcard" id="otBooks"></section>
-    <div class="sechead" style="margin-top:20px;">권별 현황 · 신약 21권</div>
-    <section class="card bookcard" id="ntBooks"></section>
   </div>
 </main>
 
@@ -1460,76 +1512,114 @@
   function shieldSvg(n, on) {
     const fill = on ? (MILE_COLORS[n] || "#009146") : "var(--shield-off)";
     const ink = on ? "#fff" : "var(--shield-ink)";
-    const fs = n >= 1000 ? 10 : n >= 100 ? 12 : 13.5;
+    const band = on ? "#fff" : "var(--shield-band)";
+    const bandTx = on ? fill : "var(--shield-band-ink)";
+    const fs = n >= 1000 ? 9 : n >= 100 ? 11 : 12.5;
     return '<svg viewBox="0 0 40 46" aria-hidden="true">'
       + '<path d="M20 .8 38.6 6.6v17.8c0 10.2-8.8 18-18.6 21C10.2 42.4 1.4 34.6 1.4 24.4V6.6Z" fill="' + fill + '"/>'
-      + '<text x="20" y="26.5" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + ink + '" font-family="Pretendard,sans-serif">' + n + "</text></svg>";
+      + '<text x="20" y="20.5" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + ink + '" font-family="Pretendard,sans-serif">' + n + "</text>"
+      + '<rect x="5.5" y="23.6" width="29" height="6.6" rx="1" fill="' + band + '"/>'
+      + '<text x="20" y="28.7" text-anchor="middle" font-size="3.9" font-weight="800" letter-spacing=".35" fill="' + bandTx + '" font-family="Pretendard,sans-serif">LIFE-STUDIES</text></svg>';
+  }
+
+  let recUnit = "pages";
+  const PAGES_PER_MSG = 3;
+  function weekRows() {
+    const map = readDayMap();
+    const now = new Date();
+    const thisWeek = weekStartOf(now);
+    const weeks = [];
+    for (let i = 3; i >= 0; i--) {
+      const s2 = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - i * 7);
+      let sum = 0;
+      for (let d = 0; d < 7; d++) {
+        const k = ymd(new Date(s2.getFullYear(), s2.getMonth(), s2.getDate() + d));
+        sum += map[k] || 0;
+      }
+      weeks.push({ s: s2, sum: sum });
+    }
+    return weeks;
+  }
+
+  function renderRecent() {
+    const weeks = weekRows();
+    const conv = (n) => recUnit === "pages" ? Math.round(n * PAGES_PER_MSG) : n;
+    const vals = weeks.map((w) => conv(w.sum));
+    const floorMax = recUnit === "pages" ? 16 : 8;
+    const top = Math.max(floorMax, Math.ceil(Math.max.apply(null, vals) / 4) * 4);
+    const ticks = [];
+    for (let v = top; v > 0; v -= 4) ticks.push(v);
+    ticks.push(0);
+    $("recY").innerHTML = ticks.map((v) => "<span>" + v + "</span>").join("");
+    $("recGrid").innerHTML = ticks.map(() => "<i></i>").join("");
+    $("recBars").innerHTML = vals.map((v) => {
+      const h = Math.round((v / top) * 100);
+      return '<div class="barcol"><span class="cbar" style="height:' + h + 'px"></span></div>';
+    }).join("");
+    $("recX").innerHTML = weeks.map((w) => "<span>" + (w.s.getMonth() + 1) + "/" + w.s.getDate() + "</span>").join("");
+    $("stFour").textContent = weeks.reduce((s2, w) => s2 + conv(w.sum), 0).toLocaleString();
+    const map = readDayMap();
+    const yr = String(new Date().getFullYear());
+    let yearSum = 0;
+    Object.keys(map).forEach((k) => {
+      if (k.slice(0, 4) === yr) yearSum += map[k];
+    });
+    $("stYear").textContent = conv(yearSum).toLocaleString();
   }
 
   function renderStats() {
     const otRead = sumRead(OT_BOOKS);
     const ntRead = sumRead(NT_BOOKS);
     const total = otRead + ntRead;
+
+    /* 전체 진행률 */
+    const pctAll = Math.min(100, Math.round((total / 500) * 100));
+    $("pgAll").textContent = pctAll + "%";
+    $("pgAllBar").style.width = pctAll + "%";
+    $("pgOt").textContent = Math.round((otRead / OT_TOTAL) * 100) + "%";
+    $("pgOtBar").style.width = Math.min(100, (otRead / OT_TOTAL) * 100).toFixed(2) + "%";
+    $("pgNt").textContent = Math.round((ntRead / NT_TOTAL) * 100) + "%";
+    $("pgNtBar").style.width = Math.min(100, (ntRead / NT_TOTAL) * 100).toFixed(2) + "%";
+
+    /* 최근 진행률 */
+    renderRecent();
+
+    /* 전체 통계 */
     $("stTotal").textContent = total.toLocaleString();
-    $("stBar").style.width = ((total / GRAND_TOTAL) * 100).toFixed(2) + "%";
-    $("stOtTxt").textContent = otRead.toLocaleString() + " / " + OT_TOTAL.toLocaleString();
-    $("stNtTxt").textContent = ntRead.toLocaleString() + " / " + NT_TOTAL.toLocaleString();
-    $("stOtBar").style.width = ((otRead / OT_TOTAL) * 100).toFixed(2) + "%";
-    $("stNtBar").style.width = ((ntRead / NT_TOTAL) * 100).toFixed(2) + "%";
-
-    /* 최근 4주 막대 그래프 */
-    const map = readDayMap();
-    const now = new Date();
-    const thisWeek = weekStartOf(now);
-    const weeks = [];
-    for (let i = 3; i >= 0; i--) {
-      const s = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - i * 7);
-      let sum = 0;
-      for (let d = 0; d < 7; d++) {
-        const k = ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + d));
-        sum += map[k] || 0;
-      }
-      weeks.push({ s: s, sum: sum });
-    }
-    const maxW = Math.max(1, Math.max.apply(null, weeks.map((w) => w.sum)));
-    $("chTop").textContent = maxW;
-    $("chBars").innerHTML = weeks.map((w) => {
-      const h = Math.max(9, Math.round((w.sum / maxW) * 76));
-      return '<div class="barcol"><span class="cbar" style="height:' + h + 'px"></span>'
-        + '<span class="cx">' + (w.s.getMonth() + 1) + "/" + w.s.getDate() + "</span></div>";
-    }).join("");
-    $("stFour").textContent = weeks.reduce((s, w) => s + w.sum, 0).toLocaleString();
-    let yearSum = 0;
-    Object.keys(map).forEach((k) => {
-      if (k.slice(0, 4) === String(now.getFullYear())) yearSum += map[k];
-    });
-    $("stYear").textContent = yearSum.toLocaleString();
-
-    /* 다음 마일스톤 */
     const allMiles = MILESTONES.concat(MILES_500);
     const nextMile = allMiles.find((n) => total < n);
     $("stNext").textContent = nextMile ? (nextMile - total).toLocaleString() : "0";
 
     /* 마일스톤 배지 */
     const list = MILESTONES.concat(total >= 500 ? MILES_500 : []);
-    $("shields").innerHTML = list.map((n) => '<div class="sh">' + shieldSvg(n, total >= n) + "</div>").join("");
-    $("badgeNote").textContent = nextMile
-      ? nextMile.toLocaleString() + "편 배지까지 " + (nextMile - total).toLocaleString() + "편 남았어요"
-      : "모든 배지를 모았어요 🎉";
-
-    const row = (b) => {
-      const r = bookRead(b);
-      const full = r >= b.total;
-      return '<button type="button" class="bk" data-gid="' + b.id + '">'
-        + '<span class="nm">' + esc(b.name) + "</span>"
-        + '<span class="ct' + (full ? " full" : "") + '">' + r + " / " + b.total + "</span>"
-        + '<span class="cw">›</span></button>';
-    };
-    $("otBooks").innerHTML = OT_BOOKS.map(row).join("");
-    $("ntBooks").innerHTML = NT_BOOKS.map(row).join("");
+    $("shields").innerHTML = list.map((n) => '<div class="sh4">' + shieldSvg(n, total >= n) + "</div>").join("");
   }
-  $("otBooks").addEventListener("click", onBookClick);
-  $("ntBooks").addEventListener("click", onBookClick);
+
+  $("recSeg").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-unit]");
+    if (!btn) return;
+    recUnit = btn.dataset.unit;
+    document.querySelectorAll("#recSeg button").forEach((x) => x.classList.toggle("on", x === btn));
+    renderRecent();
+  });
+  $("goOt").onclick = () => openBooks("ot", null, "구약 권별 현황");
+  $("goNt").onclick = () => openBooks("nt", null, "신약 권별 현황");
+
+  function priorNOptions(book) {
+    let out = "";
+    for (let i = 1; i <= book.total; i++) out += '<option value="' + i + '">' + i + "편</option>";
+    return out;
+  }
+  function openPriorSheet() {
+    const opts = ALL_BOOKS.map((b2) => '<option value="' + b2.id + '">' + esc(b2.name) + "</option>").join("");
+    openSheet("<h3>이전 읽기 기록 추가</h3>"
+      + '<div class="sheet-body"><p>이전에 읽은 분량을 권과 편수로 더해요. 통계와 배지에 바로 반영돼요.</p></div>'
+      + '<div class="field row2"><div><label>권</label><select id="priorBook">' + opts + '</select></div>'
+      + '<div><label>편수</label><select id="priorN">' + priorNOptions(bookById("gen")) + "</select></div></div>"
+      + '<div class="sheet-actions"><button type="button" class="btn-ghost" data-act="close">취소</button>'
+      + '<button type="button" class="btn-solid" data-act="addprior">추가</button></div>');
+  }
+  $("addPrior").onclick = openPriorSheet;
 
   /* ---------------- 권별 목록 (진도 수정 / 목록) ---------------- */
   let bookCtx = { scope: "both", book: null, title: "권별 현황" };
@@ -2274,6 +2364,11 @@
 
   $("sheetInner").addEventListener("change", (e) => {
     if (e.target.id === "fScope") toggleBookField();
+    if (e.target.id === "priorBook") {
+      const b = bookById(e.target.value);
+      const sel = $("priorN");
+      if (b && sel) sel.innerHTML = priorNOptions(b);
+    }
   });
   $("sheetInner").addEventListener("click", (e) => {
     const sw = e.target.closest("[data-color]");
@@ -2308,6 +2403,17 @@
     if (!act) return;
     const a = act.dataset.act;
     if (a === "close") { closeSheet(); return; }
+    if (a === "addprior") {
+      const b = bookById($("priorBook").value);
+      const n = parseInt($("priorN").value, 10) || 0;
+      if (!b || n <= 0) return;
+      setBookReadValue(b, bookRead(b) + n);
+      closeSheet();
+      renderStats();
+      renderDash();
+      toast(b.name + " " + n + "편을 더했어요");
+      return;
+    }
     if (a === "reset0") { resetZeroRun(); closeSheet(); renderDash(); renderStats(); toast("0편부터 다시 시작해요"); return; }
     if (a === "resetmine") { resetMineRun(); closeSheet(); renderDash(); renderStats(); return; }
     if (a === "restorebackup") {
