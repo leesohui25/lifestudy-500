@@ -480,6 +480,126 @@
     z-index: 70; max-width: 86vw; text-align: center;
   }
   .toast.show { opacity: .95; transform: translate(-50%, 0); }
+
+  /* ================= 공식 500 Life-Studies 2.2.5 맞춤 ================= */
+  :root {
+    --seg-bg: #EFF1F0;
+    --cur-bg: #F1F8F4;
+    --chk-off: #C6CAC8;
+    --green-deep: #0A7B45;
+    --shield-off: #E5E7E6;
+    --shield-ink: #B0B4B2;
+  }
+  html[data-theme="dark"] {
+    --seg-bg: #26282A;
+    --cur-bg: #16301F;
+    --chk-off: #4B4F4D;
+    --green-deep: #63DA9F;
+    --shield-off: #2A2C2D;
+    --shield-ink: #565A58;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+      --seg-bg: #26282A; --cur-bg: #16301F; --chk-off: #4B4F4D;
+      --green-deep: #63DA9F; --shield-off: #2A2C2D; --shield-ink: #565A58;
+    }
+  }
+
+  /* 대시보드 히어로: 흰 배경은 화면 끝까지, 내용만 430px */
+  html[data-wide] main.screen > .hero { max-width: none; }
+  html[data-wide] .hero > .gauge { max-width: 430px; margin-left: auto; margin-right: auto; }
+
+  /* 채워진 초록 버튼 (읽기 시작) */
+  .solid {
+    display: block; width: 100%; margin: 18px 0 0; height: 50px;
+    border-radius: 9px; background: var(--green); color: #fff;
+    font-size: 13px; font-weight: 700; letter-spacing: .14em; text-indent: .14em;
+    text-transform: uppercase;
+  }
+  .solid:active { opacity: .86; }
+
+  /* 주간 캘린더 점: 읽은 날 선명, 예정일 은은 */
+  .day.done .dot { background: var(--gold); }
+  .day.done .dot::after { border-color: #fff; }
+  .day.sched .dot { background: transparent; box-shadow: inset 0 0 0 2.2px rgba(242,171,3,.5); }
+  .day.sched .dot::after { content: none; }
+
+  /* 상단바 우측 아이콘 (달 / 일정 리셋) */
+  .t-right {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; display: none;
+    align-items: center; justify-content: center; color: var(--ink);
+  }
+  .t-right.show { display: flex; }
+  .t-right svg { display: block; }
+
+  /* 본문 스크롤 진행률 */
+  .rd-prog { position: fixed; left: 0; right: 0; top: var(--top-h); height: 3px; z-index: 31; pointer-events: none; }
+  .rd-prog > i {
+    display: block; height: 100%; width: 0; background: var(--green);
+    border-radius: 0 2px 2px 0; transition: width .06s linear;
+  }
+
+  /* 본문 하단: 이동 버튼 + 글자 크기 */
+  .rd-foot-inner { display: block; }
+  .rd-row { display: flex; gap: 8px; }
+  .rd-fs { display: flex; justify-content: center; gap: 4px; margin-top: 9px; }
+  .rd-fs button { padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .rd-fs button.on { background: var(--green-soft); color: var(--green-deep); }
+  #scrReader { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+
+  /* 통계: 막대 그래프 · 두 칸 숫자 · 방패 배지 */
+  .stchart .chart { display: flex; gap: 10px; margin: 16px 0 2px; }
+  .yaxis {
+    width: 20px; height: 100px; display: flex; flex-direction: column; justify-content: space-between;
+    font-size: 10.5px; color: var(--label); font-variant-numeric: tabular-nums; text-align: right;
+  }
+  .bars { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: flex-end; height: 100px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .barcol { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+  .cbar { width: 13px; border-radius: 999px; background: var(--green); min-height: 9px; }
+  .cx { font-size: 10.5px; color: var(--label); font-variant-numeric: tabular-nums; }
+  .big2 { display: flex; gap: 10px; margin-top: 20px; }
+  .big2 > div { flex: 1; min-width: 0; }
+  .big2 b {
+    display: block; font-size: 30px; font-weight: 700; line-height: 1.05;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .big2 span { display: block; margin-top: 6px; font-size: 11.5px; color: var(--label); }
+  .shields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px 8px; margin-top: 15px; }
+  .sh svg { display: block; width: 100%; height: auto; }
+
+  /* 진도 수정 */
+  #scrEdit { background: var(--card); }
+  .ed-wrap { padding-top: var(--top-h); padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .ed-head { padding: 12px 22px 0; }
+  .segpill { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--seg-bg); }
+  .segpill button { flex: 1; height: 33px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
+  .segpill button.on { background: var(--green-soft); color: var(--green-deep); }
+  .ed-scope { margin: 16px 0 15px; text-align: center; font-size: 13.5px; color: var(--muted); }
+  .ed-list { border-top: 1px solid var(--line); }
+  .ed-row { display: flex; align-items: flex-start; gap: 13px; padding: 11px 22px; border-bottom: 1px solid var(--line); }
+  .ed-row.cur, .ed-row.next { background: var(--cur-bg); }
+  .chk {
+    flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 5px;
+    border: 1.7px solid var(--chk-off); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; line-height: 1; color: #fff;
+  }
+  .chk.on { background: var(--green); border-color: var(--green); }
+  .ed-open { flex: 1; min-width: 0; text-align: left; }
+  .ed-t { display: block; font-size: 14px; font-weight: 700; color: var(--ink); word-break: keep-all; }
+  .ed-t span { font-weight: 500; color: var(--ink-2); }
+  .ed-now {
+    font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--green-deep); background: var(--green-soft);
+    padding: 1.5px 6px; border-radius: 999px; margin-left: 6px; vertical-align: 1px;
+  }
+  .ed-x { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .ed-more { display: block; width: 100%; padding: 15px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--green); }
+  #scrEdit .sechead { margin: 18px 22px 9px; }
+  #scrEdit .bookcard { margin: 0 14px 14px; }
+  .msg-rows { margin: 0 -18px; padding: 0 18px; border-top: 1px solid var(--line); }
+  .msg-rows .ed-row { padding: 9px 0; }
+  .msg-rows .ed-row:last-child { border-bottom: 0; }
 </style>
 </head>
 <body>
@@ -488,8 +608,10 @@
   <div class="topbar-inner">
     <button type="button" class="t-back" id="backBtn" aria-label="뒤로">‹</button>
     <h1 class="t-title" id="topTitle">대시보드</h1>
+    <button type="button" class="t-right" id="tRight" aria-label="더보기"></button>
   </div>
 </header>
+<div class="rd-prog hidden" id="rdProg"><i id="rdProgFill"></i></div>
 
 <!-- ================= 대시보드 ================= -->
 <main class="screen" id="scrDash">
@@ -531,12 +653,25 @@
 <!-- ================= 통계 ================= -->
 <main class="screen hidden" id="scrStats">
   <div class="body">
-    <section class="card statcard">
-      <div class="bignum">
-        <b id="stTotal">0</b><span>/ <span id="stGrand">1,979</span></span>
-        <em id="stPct">0%</em>
+    <section class="card statcard stchart">
+      <div class="sechead">최근 4주 읽기</div>
+      <div class="chart">
+        <div class="yaxis"><span id="chTop">0</span><span>0</span></div>
+        <div class="bars" id="chBars"></div>
       </div>
-      <div class="bar"><i id="stBar" style="width:0%"></i></div>
+      <div class="big2">
+        <div><b id="stFour">0</b><span>최근 4주</span></div>
+        <div><b id="stYear">0</b><span>올해 누적</span></div>
+      </div>
+    </section>
+
+    <section class="card statcard">
+      <div class="sechead">전체 통계</div>
+      <div class="big2">
+        <div><b id="stTotal">0</b><span>총 읽은 메시지</span></div>
+        <div><b id="stNext">0</b><span>다음 마일스톤까지 남은 메시지</span></div>
+      </div>
+      <div class="bar" style="margin-top:18px;"><i id="stBar" style="width:0%"></i></div>
       <div class="subrow">
         <div class="lbl"><span>구약 라이프 스타디</span><b id="stOtTxt">0 / 862</b></div>
         <div class="bar"><i id="stOtBar" style="width:0%"></i></div>
@@ -548,7 +683,8 @@
     </section>
 
     <section class="card statcard">
-      <div class="badges" id="badges"></div>
+      <div class="sechead">마일스톤 배지</div>
+      <div class="shields" id="shields"></div>
       <p class="badge-note" id="badgeNote"></p>
     </section>
 
@@ -610,7 +746,7 @@
         <button type="button" class="v danger" id="resetZero">초기화</button>
       </div>
       <div class="setrow">
-        <span class="k">내 진도(375편)로 되돌리기</span>
+        <span class="k" id="mineLabel">내 진도로 되돌리기</span>
         <button type="button" class="v" id="resetMine">되돌리기</button>
       </div>
     </section>
@@ -624,6 +760,20 @@
         진도·계획·읽은 날짜는 이 기기에 저장됩니다.
       </div>
     </section>
+  </div>
+</main>
+
+<!-- ================= 진도 수정 ================= -->
+<main class="screen hidden" id="scrEdit">
+  <div class="ed-wrap">
+    <div class="ed-head">
+      <div class="segpill" id="edSeg">
+        <button type="button" data-view="portions" class="on">분량별 보기</button>
+        <button type="button" data-view="messages">메시지별 보기</button>
+      </div>
+      <div class="ed-scope" id="edScope">구약 + 신약</div>
+    </div>
+    <div id="edBody"></div>
   </div>
 </main>
 
@@ -738,10 +888,20 @@
   ];
 
   const ALL_BOOKS = OT_BOOKS.concat(NT_BOOKS);
+  const MY_TOTAL = ALL_BOOKS.reduce((s, b) => s + (b.init || 0), 0);
   const OT_TOTAL = OT_BOOKS.reduce((s, b) => s + b.total, 0);
   const NT_TOTAL = NT_BOOKS.reduce((s, b) => s + b.total, 0);
   const GRAND_TOTAL = OT_TOTAL + NT_TOTAL;
-  const BADGES = [100, 200, 300, 400, 500];
+  const MILESTONES = [5, 10, 25, 50, 75, 100, 150, 200, 250, 300, 350, 400, 450, 500];
+  const MILES_500 = [750, 1000, 1250, 1500, 1750, 1979];
+  const MILE_COLORS = {
+    5: "#F2AB03", 10: "#23678F", 25: "#A6413B", 50: "#6C64BE", 75: "#199065",
+    100: "#0F7B8A", 150: "#C2701E", 200: "#4A5AA8", 250: "#9E3B6B", 300: "#2E8B57",
+    350: "#8A6D3B", 400: "#B0392F", 450: "#5C6B7A", 500: "#009146",
+    750: "#7B4FA8", 1000: "#C79A22", 1250: "#2A7FA8", 1500: "#A64B4B",
+    1750: "#4B6EA6", 1979: "#0D6B45"
+  };
+  const FONT_STEPS = [15, 17, 20];
   const COLORS = ["#F2AB03", "#009146", "#2F6BEB", "#D0453E", "#7A5CD6"];
 
   const K_BOOK = "l500_book_";
@@ -988,7 +1148,7 @@
   }
 
   /* ---------------- 공통 UI ---------------- */
-  const screens = ["scrDash", "scrStats", "scrMore", "scrBooks", "scrMsgs", "scrReader"];
+  const screens = ["scrDash", "scrStats", "scrMore", "scrEdit", "scrBooks", "scrMsgs", "scrReader"];
   let current = "scrDash";
   let tab = "dash";
   const scrolls = {};
@@ -1003,6 +1163,28 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(() => el.classList.remove("show"), 1800);
   }
+  const MOON_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20.1 14.6a8.4 8.4 0 0 1-10.7-10.7 8.6 8.6 0 1 0 10.7 10.7Z" fill="currentColor"/></svg>';
+  const RESET_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4.4a7.6 7.6 0 1 1-7.2 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M4.2 4.4v5.2h5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function setTopRight(screen) {
+    const el = $("tRight");
+    el.classList.remove("show");
+    el.onclick = null;
+    if (screen === "scrReader") {
+      el.innerHTML = MOON_SVG;
+      el.setAttribute("aria-label", "다크 모드");
+      el.classList.add("show");
+      el.onclick = toggleReaderTheme;
+    } else if (screen === "scrEdit") {
+      el.innerHTML = RESET_SVG;
+      el.setAttribute("aria-label", "일정 다시 맞추기");
+      el.classList.add("show");
+      el.onclick = alignScheduleToday;
+    } else {
+      el.innerHTML = "";
+    }
+  }
+
   function show(screen, title, backTo) {
     if (screen !== current) scrolls[current] = window.scrollY;
     screens.forEach((s) => $(s).classList.toggle("hidden", s !== screen));
@@ -1015,8 +1197,30 @@
     const showTab = isRoot;
     $("tabbar").classList.toggle("hidden", !showTab);
     $("rdFoot").classList.toggle("hidden", screen !== "scrReader");
+    $("rdProg").classList.toggle("hidden", screen !== "scrReader");
+    setTopRight(screen);
     window.scrollTo(0, scrolls[screen] || 0);
+    if (screen === "scrReader") requestAnimationFrame(updateRdProg);
   }
+
+  function toggleReaderTheme() {
+    const cur = localStorage.getItem(K_THEME) || "light";
+    localStorage.setItem(K_THEME, cur === "dark" ? "light" : "dark");
+    applyTheme();
+    toast(cur === "dark" ? "라이트 모드" : "다크 모드");
+    setTopRight("scrReader");
+  }
+
+  function updateRdProg() {
+    const fill = $("rdProgFill");
+    if (!fill) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const r = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+    fill.style.width = (r * 100).toFixed(1) + "%";
+  }
+  window.addEventListener("scroll", () => {
+    if (current === "scrReader") requestAnimationFrame(updateRdProg);
+  }, { passive: true });
   function switchTab(name) {
     tab = name;
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
@@ -1055,6 +1259,25 @@
     fill.setAttribute("stroke-dashoffset", String(len * (1 - r.frac)));
   }
 
+  function hasAssignment(ds) {
+    const d = parseYmd(ds);
+    if (!d) return false;
+    return getPlans().some((p) => {
+      const s = parseYmd(startOf(p));
+      if (!s) return false;
+      const off = Math.round((d - s) / 86400000);
+      if (off < 0) return false;
+      const scope = p.scope || "both";
+      if ((scope === "ot" || scope === "both") && off * planPaceOt(p) + 1 <= OT_TOTAL) return true;
+      if ((scope === "nt" || scope === "both") && off * planPaceNt(p) + 1 <= NT_TOTAL) return true;
+      if (scope === "book") {
+        const b = bookById(p.book);
+        if (b && off * (p.pace || 1) + 1 <= b.total) return true;
+      }
+      return false;
+    });
+  }
+
   let weekOffset = 0;
   function renderWeek() {
     const now = new Date();
@@ -1076,7 +1299,8 @@
       const ds = ymd(d);
       const isToday = ds === today;
       const done = dayCount(ds) > 0;
-      return '<div class="day' + (isToday ? " today" : "") + (done ? " done" : "") + '">'
+      const sched = !done && hasAssignment(ds);
+      return '<div class="day' + (isToday ? " today" : "") + (done ? " done" : "") + (sched ? " sched" : "") + '">'
         + '<span class="dow">' + dowNames[i] + "</span>"
         + '<span class="dot"></span></div>';
     }).join("");
@@ -1093,6 +1317,43 @@
     return "오늘 읽을 말씀 · " + items.map((i) => i.label).join(" · ");
   }
 
+  function markCumulativeRead(books, end) {
+    books.forEach((b) => {
+      const base = cumBefore(books, b);
+      if (base + b.total <= end) setBookReadValue(b, b.total);
+    });
+    const f = findByCumulative(books, end);
+    const want = end - cumBefore(books, f.book);
+    if (bookRead(f.book) < want) setBookReadValue(f.book, want);
+    return f.book;
+  }
+
+  function planButtons(p) {
+    const items = planToday(p);
+    const scopeAll = booksOf(p.scope || "both", p.book);
+    const total = scopeAll.reduce((s, b) => s + b.total, 0);
+    const finished = sumRead(scopeAll) >= total;
+    const editBtn = '<button type="button" class="textbtn" data-edit="' + esc(p.id) + '">진도 수정</button>';
+    if (!items.length || finished) return editBtn;
+    if (planDoneToday(p)) {
+      return '<button type="button" class="outline" data-read="' + esc(p.id) + '">더 읽기</button>' + editBtn;
+    }
+    return '<button type="button" class="solid" data-read="' + esc(p.id) + '">읽기 시작</button>'
+      + '<button type="button" class="textbtn" data-markdone="' + esc(p.id) + '">읽음 표시</button>';
+  }
+
+  function markPlanDoneNow(p) {
+    const items = planToday(p);
+    if (!items.length) { toast("오늘 읽을 분량이 없어요"); return; }
+    items.forEach((it) => {
+      const books = it.scope === "book" ? booksOf("book", it.book) : (it.scope === "ot" ? OT_BOOKS : NT_BOOKS);
+      const book = markCumulativeRead(books, it.end);
+      recordToday(book);
+    });
+    renderDash();
+    toast("오늘 분량을 읽음으로 표시했어요");
+  }
+
   function renderDash() {
     renderArch();
     renderWeek();
@@ -1106,8 +1367,7 @@
         + '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5.6" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="18.4" r="1.7" fill="currentColor"/></svg>'
         + "</button></div>"
         + '<p class="pstatus">' + esc(planStatus(p)) + "</p>"
-        + '<button type="button" class="outline" data-read="' + esc(p.id) + '">더 읽기</button>'
-        + '<button type="button" class="textbtn" data-edit="' + esc(p.id) + '">진도 수정</button>'
+        + planButtons(p)
         + "</section>";
     }).join("");
   }
@@ -1128,36 +1388,94 @@
     }
     const edit = e.target.closest("[data-edit]");
     if (edit) {
-      const p = getPlans().find((x) => x.id === edit.dataset.edit);
-      if (!p) return;
-      openBooks(p.scope || "both", p.book, p.name + " 진도");
+      openEdit(edit.dataset.edit);
+      return;
+    }
+    const md = e.target.closest("[data-markdone]");
+    if (md) {
+      const p = getPlans().find((x) => x.id === md.dataset.markdone);
+      if (p) markPlanDoneNow(p);
       return;
     }
   });
   $("addPlan").onclick = () => openPlanSheet(null);
 
   /* ---------------- 통계 ---------------- */
+  function readDayMap() {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(K_DAY) !== 0) continue;
+      const ds = k.slice(K_DAY.length);
+      const n = parseInt(localStorage.getItem(k) || "0", 10);
+      if (isValidYmd(ds) && n > 0) out[ds] = n;
+    }
+    return out;
+  }
+  function weekStartOf(d) {
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    t.setDate(t.getDate() - t.getDay());
+    return t;
+  }
+  function shieldSvg(n, on) {
+    const fill = on ? (MILE_COLORS[n] || "#009146") : "var(--shield-off)";
+    const ink = on ? "#fff" : "var(--shield-ink)";
+    const fs = n >= 1000 ? 10 : n >= 100 ? 12 : 13.5;
+    return '<svg viewBox="0 0 40 46" aria-hidden="true">'
+      + '<path d="M20 .8 38.6 6.6v17.8c0 10.2-8.8 18-18.6 21C10.2 42.4 1.4 34.6 1.4 24.4V6.6Z" fill="' + fill + '"/>'
+      + '<text x="20" y="26.5" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + ink + '" font-family="Pretendard,sans-serif">' + n + "</text></svg>";
+  }
+
   function renderStats() {
     const otRead = sumRead(OT_BOOKS);
     const ntRead = sumRead(NT_BOOKS);
     const total = otRead + ntRead;
     $("stTotal").textContent = total.toLocaleString();
-    $("stGrand").textContent = GRAND_TOTAL.toLocaleString();
-    $("stPct").textContent = Math.round((total / GRAND_TOTAL) * 100) + "%";
     $("stBar").style.width = ((total / GRAND_TOTAL) * 100).toFixed(2) + "%";
     $("stOtTxt").textContent = otRead.toLocaleString() + " / " + OT_TOTAL.toLocaleString();
     $("stNtTxt").textContent = ntRead.toLocaleString() + " / " + NT_TOTAL.toLocaleString();
     $("stOtBar").style.width = ((otRead / OT_TOTAL) * 100).toFixed(2) + "%";
     $("stNtBar").style.width = ((ntRead / NT_TOTAL) * 100).toFixed(2) + "%";
 
-    $("badges").innerHTML = BADGES.map((n) => {
-      const on = total >= n;
-      return '<div class="badge b' + n + (on ? "" : " off") + '"><span class="num">' + n + '</span><span class="lab">LIFE-STUDIES</span></div>';
+    /* 최근 4주 막대 그래프 */
+    const map = readDayMap();
+    const now = new Date();
+    const thisWeek = weekStartOf(now);
+    const weeks = [];
+    for (let i = 3; i >= 0; i--) {
+      const s = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() - i * 7);
+      let sum = 0;
+      for (let d = 0; d < 7; d++) {
+        const k = ymd(new Date(s.getFullYear(), s.getMonth(), s.getDate() + d));
+        sum += map[k] || 0;
+      }
+      weeks.push({ s: s, sum: sum });
+    }
+    const maxW = Math.max(1, Math.max.apply(null, weeks.map((w) => w.sum)));
+    $("chTop").textContent = maxW;
+    $("chBars").innerHTML = weeks.map((w) => {
+      const h = Math.max(9, Math.round((w.sum / maxW) * 76));
+      return '<div class="barcol"><span class="cbar" style="height:' + h + 'px"></span>'
+        + '<span class="cx">' + (w.s.getMonth() + 1) + "/" + w.s.getDate() + "</span></div>";
     }).join("");
-    const nextBadge = BADGES.find((n) => total < n);
-    $("badgeNote").textContent = nextBadge
-      ? nextBadge + "편 배지까지 " + (nextBadge - total) + "편 남았어요"
-      : "500편 배지까지 모두 모았어요 🎉";
+    $("stFour").textContent = weeks.reduce((s, w) => s + w.sum, 0).toLocaleString();
+    let yearSum = 0;
+    Object.keys(map).forEach((k) => {
+      if (k.slice(0, 4) === String(now.getFullYear())) yearSum += map[k];
+    });
+    $("stYear").textContent = yearSum.toLocaleString();
+
+    /* 다음 마일스톤 */
+    const allMiles = MILESTONES.concat(MILES_500);
+    const nextMile = allMiles.find((n) => total < n);
+    $("stNext").textContent = nextMile ? (nextMile - total).toLocaleString() : "0";
+
+    /* 마일스톤 배지 */
+    const list = MILESTONES.concat(total >= 500 ? MILES_500 : []);
+    $("shields").innerHTML = list.map((n) => '<div class="sh">' + shieldSvg(n, total >= n) + "</div>").join("");
+    $("badgeNote").textContent = nextMile
+      ? nextMile.toLocaleString() + "편 배지까지 " + (nextMile - total).toLocaleString() + "편 남았어요"
+      : "모든 배지를 모았어요 🎉";
 
     const row = (b) => {
       const r = bookRead(b);
@@ -1288,6 +1606,7 @@
     show("scrReader", book ? book.name : "본문", () => {
       if (from === "msgs") { renderMessages(); show("scrMsgs", book ? book.name : "목록", msgCtx.back); }
       else if (from === "dash") switchTab("dash");
+      else if (from === "edit") { renderEdit(); show("scrEdit", editTitle(), () => switchTab("dash")); }
       else if (msgCtx.back) msgCtx.back();
       else switchTab(tab);
     });
@@ -1333,9 +1652,19 @@
       + '<div class="rd-rule"></div>'
       + '<div class="rd-body">' + (m.paras || []).map(paraHtml).join("") + "</div>";
 
-    $("rdFootInner").innerHTML = '<button type="button" class="rd-nav" id="rdPrev"' + (reader.i === 0 ? " disabled" : "") + ">이전</button>"
+    $("rdFootInner").innerHTML = '<div class="rd-row">'
+      + '<button type="button" class="rd-nav" id="rdPrev"' + (reader.i === 0 ? " disabled" : "") + ">이전</button>"
       + '<button type="button" class="rd-done' + (isRead ? " on" : "") + '" id="rdDone">' + (isRead ? "읽음 ✓ (" + m.g + "번)" : "읽음 표시") + "</button>"
-      + '<button type="button" class="rd-nav" id="rdNext"' + (reader.i >= msgs.length - 1 ? " disabled" : "") + ">다음</button>";
+      + '<button type="button" class="rd-nav" id="rdNext"' + (reader.i >= msgs.length - 1 ? " disabled" : "") + ">다음</button></div>"
+      + '<div class="rd-fs">' + FONT_STEPS.map((n) => '<button type="button" data-rdfs="' + n + '" class="' + (n === getFont() ? "on" : "") + '">' + (n === 15 ? "가 작게" : n === 17 ? "가 보통" : "가 크게") + "</button>").join("") + "</div>";
+
+    $("rdFootInner").querySelectorAll("[data-rdfs]").forEach((b) => {
+      b.onclick = () => {
+        localStorage.setItem(K_FONT, b.dataset.rdfs);
+        applyFont();
+        renderReader(false);
+      };
+    });
 
     $("rdPrev").onclick = () => { if (reader.i > 0) { reader.i -= 1; renderReader(true); } };
     $("rdNext").onclick = () => { if (reader.i < msgs.length - 1) { reader.i += 1; renderReader(true); } };
@@ -1350,10 +1679,278 @@
     $("topTitle").textContent = m.book + " " + m.num + "번";
     if (resetScroll) window.scrollTo(0, 0);
     else window.scrollTo(0, Math.min(keep, document.body.scrollHeight));
+    requestAnimationFrame(updateRdProg);
+  }
+
+  /* ---------------- 진도 수정 (Edit Progress) ---------------- */
+  let editCtx = { pid: "default", view: "portions", openBook: null, up: 0, down: 0 };
+  const titleCache = {};
+
+  function bookTitles(gid) {
+    if (titleCache[gid]) return titleCache[gid];
+    const meta = idxOf(gid);
+    let out = [];
+    if (meta) meta.srcs.forEach((s) => { out = out.concat(s.ti || []); });
+    titleCache[gid] = out;
+    return out;
+  }
+  function shortTitle(t) {
+    const s = String(t || "").trim();
+    return s.length > 26 ? s.slice(0, 26) + "…" : s;
+  }
+  function titleAt(books, idx) {
+    const f = findByCumulative(books, idx);
+    return shortTitle(bookTitles(f.book.id)[f.msg - 1]);
+  }
+  function portionExcerpt(books, s, e) {
+    const a = titleAt(books, s);
+    const b = e > s ? titleAt(books, e) : "";
+    if (!a) return "";
+    if (!b || b === a) return "「" + a + "」";
+    return "「" + a + "」 ~ 「" + b + "」";
+  }
+
+  function kindsOf(p) {
+    const s = p.scope || "both";
+    if (s === "ot") return ["ot"];
+    if (s === "nt") return ["nt"];
+    if (s === "book") return ["book"];
+    return ["ot", "nt"];
+  }
+  function scopeBooksOf(p, kind) {
+    if (kind === "ot") return OT_BOOKS;
+    if (kind === "nt") return NT_BOOKS;
+    const b = bookById(p.book);
+    return b ? [b] : [];
+  }
+  function scopePaceOf(p, kind) {
+    if (kind === "ot") return planPaceOt(p);
+    if (kind === "nt") return planPaceNt(p);
+    return p.pace || planPaceOt(p);
+  }
+  function editPlan() {
+    const plans = getPlans();
+    return plans.find((x) => x.id === editCtx.pid) || plans[0];
+  }
+  function editTitle() {
+    const p = editPlan();
+    return p ? p.name : "진도 수정";
+  }
+
+  function openEdit(pid) {
+    editCtx = { pid: pid || "default", view: "portions", openBook: null, up: 0, down: 0 };
+    const p = editPlan();
+    let cur = null;
+    kindsOf(p).forEach((k) => {
+      const books = scopeBooksOf(p, k);
+      const read = sumRead(books);
+      const total = books.reduce((s, b) => s + b.total, 0);
+      if (!cur && read < total) cur = findByCumulative(books, read + 1).book.id;
+    });
+    editCtx.openBook = cur;
+    renderEdit();
+    show("scrEdit", editTitle(), () => switchTab("dash"));
+    window.scrollTo(0, 0);
+  }
+
+  function renderEdit() {
+    const p = editPlan();
+    if (!p) return;
+    editCtx.pid = p.id;
+    document.querySelectorAll("#edSeg button").forEach((b) => b.classList.toggle("on", b.dataset.view === editCtx.view));
+    $("edScope").textContent = scopeLabel(p);
+    if (editCtx.view === "portions") renderEditPortions(p);
+    else renderEditMessages(p);
+  }
+
+  function renderEditPortions(p) {
+    const info = kindsOf(p).map((k) => {
+      const books = scopeBooksOf(p, k);
+      const pace = scopePaceOf(p, k) || 1;
+      const total = books.reduce((s, b) => s + b.total, 0);
+      const read = sumRead(books);
+      return { k: k, books: books, pace: pace, total: total, read: read, maxDay: Math.max(0, Math.ceil(total / pace) - 1) };
+    });
+    const live = info.filter((x) => x.read < x.total);
+    const base = live.length ? live[0] : info[0];
+    const baseDay = Math.floor(base.read / base.pace);
+    const maxDayAll = Math.max.apply(null, info.map((x) => x.maxDay));
+    const from = Math.max(0, baseDay - 4 - editCtx.up);
+    const to = Math.min(maxDayAll, baseDay + 16 + editCtx.down);
+
+    const rows = [];
+    info.forEach((x) => {
+      for (let d = from; d <= Math.min(to, x.maxDay); d++) {
+        const s = d * x.pace + 1;
+        const e = Math.min(s + x.pace - 1, x.total);
+        rows.push({ d: d, s: s, e: e, kind: x.k, books: x.books, done: x.read >= e, cur: (x.read < e && x.read >= s - 1) });
+      }
+    });
+    rows.sort((a, b) => (a.d - b.d) || (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
+    rows.forEach((r, i) => {
+      if (!r.cur) return;
+      for (let j = i + 1; j < rows.length; j++) {
+        if (rows[j].kind === r.kind) { rows[j].next = true; break; }
+      }
+    });
+
+    const startY = parseYmd(startOf(p)) || new Date();
+    const todayY = todayStr();
+    let html = '<div class="ed-list">';
+    if (from > 0) html += '<button type="button" class="ed-more" data-more="up">이전 분량 더 보기</button>';
+    rows.forEach((r) => {
+      const dt = new Date(startY.getFullYear(), startY.getMonth(), startY.getDate() + r.d);
+      const isToday = ymd(dt) === todayY;
+      html += '<div class="ed-row' + (r.cur ? " cur" : "") + (r.next ? " next" : "") + '">'
+        + '<button type="button" class="chk' + (r.done ? " on" : "") + '" data-chk="' + r.kind + ":" + r.s + ":" + r.e + '" aria-label="읽음 표시">' + (r.done ? "✓" : "") + "</button>"
+        + '<button type="button" class="ed-open" data-open="' + r.kind + ":" + r.s + '">'
+        + '<span class="ed-t">' + (dt.getMonth() + 1) + "월 " + dt.getDate() + "일" + (isToday ? '<em class="ed-now">오늘</em>' : "")
+        + ' <span>· ' + esc(fmtRange(r.books, r.s, r.e)) + "</span></span>"
+        + '<span class="ed-x">' + esc(portionExcerpt(r.books, r.s, r.e)) + "</span>"
+        + "</button></div>";
+    });
+    if (to < maxDayAll) html += '<button type="button" class="ed-more" data-more="down">다음 분량 더 보기</button>';
+    html += "</div>";
+    $("edBody").innerHTML = html;
+  }
+
+  function renderEditMessages(p) {
+    const kinds = kindsOf(p);
+    let html = "";
+    kinds.forEach((k) => {
+      if (kinds.length > 1) html += '<div class="sechead">' + (k === "ot" ? "구약 20권" : "신약 21권") + "</div>";
+      html += '<section class="card bookcard">';
+      scopeBooksOf(p, k).forEach((b) => {
+        const read = bookRead(b);
+        const open = editCtx.openBook === b.id;
+        html += '<button type="button" class="bk" data-bk="' + b.id + '"><span class="nm">' + esc(b.name) + "</span>"
+          + '<span class="ct' + (read >= b.total ? " full" : "") + '">' + read + " / " + b.total + "</span>"
+          + '<span class="cw">' + (open ? "▾" : "›") + "</span></button>";
+        if (open) {
+          html += '<div class="msg-rows">' + bookTitles(b.id).map((t, i) => {
+            const n = i + 1;
+            const on = n <= read;
+            return '<div class="ed-row"><button type="button" class="chk' + (on ? " on" : "") + '" data-mchk="' + b.id + ":" + n + '">' + (on ? "✓" : "") + "</button>"
+              + '<button type="button" class="ed-open" data-mopen="' + b.id + ":" + n + '"><span class="ed-t">' + n + "번 <span>" + esc(shortTitle(t)) + "</span>"
+              + (n === read + 1 ? '<em class="ed-now">다음</em>' : "") + "</span></button></div>";
+          }).join("") + "</div>";
+        }
+      });
+      html += "</section>";
+    });
+    $("edBody").innerHTML = html;
+  }
+
+  function openPortion(sel) {
+    const parts = String(sel).split(":");
+    const s = parseInt(parts[1], 10);
+    const p = editPlan();
+    const books = scopeBooksOf(p, parts[0]);
+    const f = findByCumulative(books, s);
+    openReader(f.book.id, s - 1 - cumBefore(books, f.book), "edit");
+  }
+
+  function togglePortion(sel) {
+    const parts = String(sel).split(":");
+    const s = parseInt(parts[1], 10), e = parseInt(parts[2], 10);
+    const p = editPlan();
+    const books = scopeBooksOf(p, parts[0]);
+    if (sumRead(books) >= e) {
+      const f = findByCumulative(books, s);
+      const base = cumBefore(books, f.book);
+      let reached = false;
+      books.forEach((b) => {
+        if (b.id === f.book.id) { setBookReadValue(b, Math.max(0, s - 1 - base)); reached = true; }
+        else if (reached) setBookReadValue(b, 0);
+      });
+      toast("읽지 않음으로 되돌렸어요");
+    } else {
+      const book = markCumulativeRead(books, e);
+      recordToday(book);
+      toast("읽음으로 표시했어요");
+    }
+    renderEdit();
+  }
+
+  function toggleMessage(sel) {
+    const parts = String(sel).split(":");
+    const b = bookById(parts[0]);
+    const n = parseInt(parts[1], 10);
+    if (!b) return;
+    if (n <= bookRead(b)) {
+      setBookReadValue(b, n - 1);
+      toast("읽지 않음으로 되돌렸어요");
+    } else {
+      setBookReadValue(b, n);
+      recordToday(b);
+      toast("읽음으로 표시했어요");
+    }
+    renderEdit();
+  }
+
+  $("edSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.view === editCtx.view) return;
+    editCtx.view = b.dataset.view;
+    editCtx.up = 0; editCtx.down = 0;
+    renderEdit();
+    window.scrollTo(0, 0);
+  });
+
+  $("edBody").addEventListener("click", (e) => {
+    const more = e.target.closest("[data-more]");
+    if (more) {
+      if (more.dataset.more === "up") editCtx.up += 20; else editCtx.down += 20;
+      renderEdit();
+      return;
+    }
+    const chk = e.target.closest("[data-chk]");
+    if (chk) { togglePortion(chk.dataset.chk); return; }
+    const mchk = e.target.closest("[data-mchk]");
+    if (mchk) { toggleMessage(mchk.dataset.mchk); return; }
+    const bk = e.target.closest("[data-bk]");
+    if (bk) {
+      editCtx.openBook = editCtx.openBook === bk.dataset.bk ? null : bk.dataset.bk;
+      renderEdit();
+      return;
+    }
+    const op = e.target.closest("[data-open]");
+    if (op) { openPortion(op.dataset.open); return; }
+    const mop = e.target.closest("[data-mopen]");
+    if (mop) {
+      const parts = mop.dataset.mopen.split(":");
+      openReader(parts[0], parseInt(parts[1], 10) - 1, "edit");
+    }
+  });
+
+  function alignScheduleToday() {
+    const p = editPlan();
+    if (!p) return;
+    let baseDay = null;
+    kindsOf(p).forEach((k) => {
+      const books = scopeBooksOf(p, k);
+      const pace = scopePaceOf(p, k) || 1;
+      const total = books.reduce((s, b) => s + b.total, 0);
+      const read = sumRead(books);
+      if (read < total) {
+        const d = Math.floor(read / pace);
+        if (baseDay === null || d < baseDay) baseDay = d;
+      }
+    });
+    if (baseDay === null) baseDay = 0;
+    const s = new Date();
+    s.setDate(s.getDate() - baseDay);
+    const sy = ymd(s);
+    if (p.id === "default") localStorage.setItem(K_START, sy);
+    else { p.start = sy; savePlans(getPlans().map((x) => (x.id === p.id ? p : x))); }
+    editCtx.up = 0; editCtx.down = 0;
+    renderEdit();
+    toast("밀린 일정을 오늘로 맞췄어요");
   }
 
   /* ---------------- 더보기 ---------------- */
   function renderMore() {
+    $("mineLabel").textContent = "내 진도(" + MY_TOTAL + "편)로 되돌리기";
     $("startDate").value = startOf(null);
     $("paceOt").value = String(getPace(K_PACE_OT));
     $("paceNt").value = String(getPace(K_PACE_NT));
@@ -1405,7 +2002,7 @@
       if (b.init > 0) localStorage.setItem(K_BOOK + b.id, String(b.init));
       else localStorage.removeItem(K_BOOK + b.id);
     });
-    toast("내 진도(375편)로 되돌렸어요");
+    toast("내 진도(" + MY_TOTAL + "편)로 되돌렸어요");
     renderMore();
   };
 
