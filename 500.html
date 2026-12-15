@@ -524,6 +524,56 @@
   .day.sched .dot { background: transparent; box-shadow: inset 0 0 0 2.2px rgba(242,171,3,.5); }
   .day.sched .dot::after { content: none; }
 
+  /* 일정이 없을 때: 점 행 감춤 · 일정 만들기 카드 */
+  .days.nodots { margin-top: 11px; }
+  .empty { padding: 30px 24px 26px; text-align: center; }
+  .empty .eicon {
+    display: block; width: 112px; height: auto; margin: 2px auto 25px;
+    color: var(--gold);
+  }
+  .empty .etxt {
+    margin: 0 0 25px; font-size: 16.5px; line-height: 1.55;
+    color: var(--ink-2); letter-spacing: -0.015em; word-break: keep-all;
+  }
+  .empty .solid { margin: 0; height: 54px; }
+  .empty .eknoc { fill: var(--card); }
+
+  /* ================= 더보기 (MORE) ================= */
+  #scrMore { background: var(--card); padding-bottom: 0; }
+  .more-wrap {
+    min-height: 100vh; box-sizing: border-box;
+    padding: calc(var(--top-h) + 12px) 0 calc(var(--tab-h) + 14px);
+    display: flex; flex-direction: column;
+  }
+  .more-list { flex: 1 1 auto; }
+  .mrow {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 21px 20px; text-align: left; line-height: 1.3;
+    font-size: 19px; font-weight: 400; letter-spacing: -0.01em; color: var(--ink);
+  }
+  .mrow > span { flex: 1; min-width: 0; }
+  .mrow:active { background: rgba(0,0,0,.04); }
+  html[data-theme="dark"] .mrow:active { background: rgba(255,255,255,.05); }
+  .mchev { flex: none; color: var(--ink-2); display: block; }
+  .more-ver {
+    text-align: center; font-size: 17px; font-weight: 400;
+    color: var(--label); letter-spacing: 0; padding: 0 20px;
+  }
+  .sheet-body { font-size: 14.5px; line-height: 1.75; color: var(--ink-2); word-break: keep-all; }
+  .sheet-body p { margin: 0 0 12px; }
+  .sheet-body p:last-child { margin-bottom: 0; }
+  .sheet-body b { color: var(--ink); font-weight: 700; }
+  .sheet-body .muted { color: var(--label); font-size: 13px; }
+  .sheet-row {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 50px; padding: 8px 0; border-bottom: 1px solid var(--line);
+    font-size: 15px; color: var(--ink);
+  }
+  .sheet-row:last-of-type { border-bottom: 0; }
+  .sheet-row .k { flex: 1; min-width: 0; }
+  .sheet-row .v { font-size: 14px; font-weight: 600; }
+  .hidden-file { display: none; }
+
   /* 상단바 우측 아이콘 (달 / 일정 리셋) */
   .t-right {
     position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
@@ -698,69 +748,22 @@
 
 <!-- ================= 더보기 ================= -->
 <main class="screen hidden" id="scrMore">
-  <div class="body">
-    <div class="sechead">읽기 일정</div>
-    <section class="card setcard">
-      <div class="setrow">
-        <span class="k">시작일</span>
-        <input type="date" id="startDate">
-      </div>
-      <div class="setrow">
-        <span class="k">구약 하루 분량</span>
-        <select id="paceOt">
-          <option value="1">1편</option><option value="2">2편</option><option value="3">3편</option>
-          <option value="4">4편</option><option value="5">5편</option>
-        </select>
-      </div>
-      <div class="setrow">
-        <span class="k">신약 하루 분량</span>
-        <select id="paceNt">
-          <option value="1">1편</option><option value="2">2편</option><option value="3">3편</option>
-          <option value="4">4편</option><option value="5">5편</option>
-        </select>
-      </div>
-      <div class="setrow">
-        <span class="k">본문 글자 크기</span>
-        <div class="seg" id="fontSeg">
-          <button type="button" data-fs="15">작게</button>
-          <button type="button" data-fs="17">보통</button>
-          <button type="button" data-fs="20">크게</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="sechead" style="margin-top:20px;">화면</div>
-    <section class="card setcard">
-      <div class="setrow">
-        <span class="k">테마</span>
-        <div class="seg" id="themeSeg">
-          <button type="button" data-theme="light">라이트</button>
-          <button type="button" data-theme="dark">다크</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="sechead" style="margin-top:20px;">진도</div>
-    <section class="card setcard">
-      <div class="setrow">
-        <span class="k">0편부터 다시 시작</span>
-        <button type="button" class="v danger" id="resetZero">초기화</button>
-      </div>
-      <div class="setrow">
-        <span class="k" id="mineLabel">내 진도로 되돌리기</span>
-        <button type="button" class="v" id="resetMine">되돌리기</button>
-      </div>
-    </section>
-
-    <div class="sechead" style="margin-top:20px;">앱 정보</div>
-    <section class="card">
-      <div class="info">
-        <b>500 라이프 스타디</b> · 전체 1,979편<br>
-        구약 862편(20권) · 신약 1,117편(21권)<br>
-        본문은 「라이프 스타디」 한국어판 공개 목록을 그대로 담았어요.<br>
-        진도·계획·읽은 날짜는 이 기기에 저장됩니다.
-      </div>
-    </section>
+  <div class="more-wrap">
+    <div class="more-list">
+      <button type="button" class="mrow" data-more="tutorial">
+        <span>튜토리얼</span>
+        <svg class="mchev" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 4.6 16.4 12 9 19.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="mrow" data-more="cloud"><span>클라우드 동기화</span></button>
+      <button type="button" class="mrow" data-more="backup"><span>자동 백업 사용</span></button>
+      <button type="button" class="mrow" data-more="export"><span>데이터 내보내기</span></button>
+      <button type="button" class="mrow" data-more="import"><span>데이터 가져오기</span></button>
+      <button type="button" class="mrow" data-more="login"><span>ministrybooks.org 로그인 저장</span></button>
+      <button type="button" class="mrow" data-more="about"><span>앱 정보</span></button>
+      <button type="button" class="mrow" data-more="copyright"><span>저작권 안내</span></button>
+      <button type="button" class="mrow" data-more="bug"><span>버그 신고</span></button>
+    </div>
+    <div class="more-ver">버전: 2.2.5 / 빌드: 5695</div>
   </div>
 </main>
 
@@ -834,6 +837,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<input type="file" id="importFile" class="hidden-file" accept="application/json,.json">
 
 <script src="ls-data-index.js"></script>
 <script>
@@ -1032,11 +1036,16 @@
     };
   }
   function getPlans() {
+    const raw = localStorage.getItem(K_PLANS);
+    if (raw === null) {
+      /* 처음 열었을 때: 내 진도가 있는 피클 앱은 개인 읽기 카드로, 공유 웹은 일정 만들기 화면으로 */
+      const seed = MY_TOTAL > 0 ? [defaultPlan()] : [];
+      localStorage.setItem(K_PLANS, JSON.stringify(seed));
+      return seed;
+    }
     let arr = [];
-    try { arr = JSON.parse(localStorage.getItem(K_PLANS) || "[]"); } catch (e) { arr = []; }
-    if (!Array.isArray(arr) || !arr.length) return [defaultPlan()];
-    if (!arr.some((p) => p.id === "default")) arr.unshift(defaultPlan());
-    return arr;
+    try { arr = JSON.parse(raw); } catch (e) { arr = []; }
+    return Array.isArray(arr) ? arr : [];
   }
   function savePlans(arr) { localStorage.setItem(K_PLANS, JSON.stringify(arr)); }
   function planPaceOt(p) { return p.id === "default" ? getPace(K_PACE_OT) : (p.paceOt || p.pace || 1); }
@@ -1303,14 +1312,17 @@
       : (first.getMonth() + 1) + "월 " + first.getDate() + "일 - " + (last.getMonth() + 1) + "월 " + last.getDate() + "일";
     $("wkLabel").textContent = label;
     const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
-    $("wkDays").innerHTML = days.map((d, i) => {
+    const noPlans = getPlans().length === 0;
+    const wrap = $("wkDays");
+    wrap.classList.toggle("nodots", noPlans);
+    wrap.innerHTML = days.map((d, i) => {
       const ds = ymd(d);
       const isToday = ds === today;
-      const done = dayCount(ds) > 0;
-      const sched = !done && hasAssignment(ds);
+      const done = !noPlans && dayCount(ds) > 0;
+      const sched = !noPlans && !done && hasAssignment(ds);
       return '<div class="day' + (isToday ? " today" : "") + (done ? " done" : "") + (sched ? " sched" : "") + '">'
         + '<span class="dow">' + dowNames[i] + "</span>"
-        + '<span class="dot"></span></div>';
+        + (noPlans ? "" : '<span class="dot"></span>') + "</div>";
     }).join("");
   }
 
@@ -1362,10 +1374,30 @@
     toast("오늘 분량을 읽음으로 표시했어요");
   }
 
+  const EMPTY_ICON = '<svg class="eicon" viewBox="0 0 118 100" aria-hidden="true">'
+    + '<rect x="9" y="22" width="86" height="68" rx="1.5" fill="none" stroke="currentColor" stroke-width="3.3"/>'
+    + '<line x1="9" y1="42" x2="95" y2="42" stroke="currentColor" stroke-width="3.3"/>'
+    + '<line x1="26" y1="12" x2="26" y2="29" stroke="currentColor" stroke-width="3.3"/>'
+    + '<line x1="43" y1="12" x2="43" y2="29" stroke="currentColor" stroke-width="3.3"/>'
+    + '<line x1="60" y1="12" x2="60" y2="29" stroke="currentColor" stroke-width="3.3"/>'
+    + '<line x1="77" y1="12" x2="77" y2="29" stroke="currentColor" stroke-width="3.3"/>'
+    + '<circle class="eknoc" cx="79" cy="66" r="23"/>'
+    + '<circle cx="79" cy="66" r="23" fill="none" stroke="currentColor" stroke-width="3.3"/>'
+    + '<path d="M69 66.5 76.5 74 89 57.5" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>'
+    + "</svg>";
+
   function renderDash() {
     renderArch();
     renderWeek();
     const plans = getPlans();
+    $("addPlan").classList.toggle("hidden", plans.length === 0);
+    if (!plans.length) {
+      $("planList").innerHTML = '<section class="card empty">' + EMPTY_ICON
+        + '<p class="etxt">일정을 만들고 앱에서 바로 라이프 스타디를 읽어 보세요.</p>'
+        + '<button type="button" class="solid" data-newplan>일정 만들기</button>'
+        + "</section>";
+      return;
+    }
     $("planList").innerHTML = plans.map((p) => {
       const acc = p.color || COLORS[0];
       return '<section class="card plan" data-plan="' + esc(p.id) + '" style="--acc:' + esc(acc) + '">'
@@ -1383,6 +1415,7 @@
   $("wkPrev").onclick = () => { weekOffset -= 1; renderWeek(); };
   $("wkNext").onclick = () => { weekOffset += 1; renderWeek(); };
   $("planList").addEventListener("click", (e) => {
+    if (e.target.closest("[data-newplan]")) { openPlanSheet(null); return; }
     const menu = e.target.closest("[data-menu]");
     if (menu) { openPlanMenu(menu.dataset.menu); return; }
     const read = e.target.closest("[data-read]");
@@ -1959,43 +1992,82 @@
   }
 
   /* ---------------- 더보기 ---------------- */
+  const K_BACKUP = "l500_backup";
+  const K_BACKUP_ON = "l500_backup_on";
+
   function renderMore() {
-    $("mineLabel").textContent = "내 진도(" + MY_TOTAL + "편)로 되돌리기";
-    $("startDate").value = startOf(null);
-    $("paceOt").value = String(getPace(K_PACE_OT));
-    $("paceNt").value = String(getPace(K_PACE_NT));
     const fs = String(getFont());
-    document.querySelectorAll("#fontSeg button").forEach((b) => b.classList.toggle("on", b.dataset.fs === fs));
     const th = localStorage.getItem(K_THEME) || "light";
-    document.querySelectorAll("#themeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.theme === th));
+    document.querySelectorAll("[data-fs]").forEach((b) => b.classList.toggle("on", b.dataset.fs === fs));
+    document.querySelectorAll("button[data-theme]").forEach((b) => b.classList.toggle("on", b.dataset.theme === th));
   }
 
-  $("startDate").onchange = (e) => {
-    if (isValidYmd(e.target.value)) {
-      localStorage.setItem(K_START, e.target.value);
-      toast("시작일을 바꿨어요");
+  function backupOn() { return localStorage.getItem(K_BACKUP_ON) === "1"; }
+  function collectData() {
+    const books = {};
+    ALL_BOOKS.forEach((b) => {
+      const v = localStorage.getItem(K_BOOK + b.id);
+      books[b.id] = v === null ? bookRead(b) : (parseInt(v, 10) || 0);
+    });
+    const days = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(K_DAY) !== 0) continue;
+      const ds = k.slice(K_DAY.length);
+      if (isValidYmd(ds)) days[ds] = parseInt(localStorage.getItem(k) || "0", 10) || 0;
     }
-    renderMore();
-  };
-  $("paceOt").onchange = (e) => { localStorage.setItem(K_PACE_OT, e.target.value); toast("구약 하루 분량을 바꿨어요"); };
-  $("paceNt").onchange = (e) => { localStorage.setItem(K_PACE_NT, e.target.value); toast("신약 하루 분량을 바꿨어요"); };
-
-  $("fontSeg").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    localStorage.setItem(K_FONT, b.dataset.fs);
-    applyFont();
-    renderMore();
-  });
-  $("themeSeg").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    localStorage.setItem(K_THEME, b.dataset.theme);
+    return {
+      app: "500 Life-Studies", version: "2.2.5", build: "5695",
+      exportedAt: new Date().toISOString(),
+      start: localStorage.getItem(K_START) || "",
+      paceOt: getPace(K_PACE_OT), paceNt: getPace(K_PACE_NT),
+      font: getFont(), theme: localStorage.getItem(K_THEME) || "light",
+      plans: getPlans(), books: books, days: days
+    };
+  }
+  function applyData(d) {
+    if (d.books && typeof d.books === "object") {
+      Object.keys(d.books).forEach((id) => {
+        const b = bookById(id);
+        const n = parseInt(d.books[id], 10);
+        if (b && !isNaN(n)) localStorage.setItem(K_BOOK + id, String(Math.max(0, Math.min(b.total, n))));
+      });
+    }
+    if (Array.isArray(d.plans)) savePlans(d.plans);
+    if (isValidYmd(d.start)) localStorage.setItem(K_START, d.start);
+    if (d.paceOt) localStorage.setItem(K_PACE_OT, String(d.paceOt));
+    if (d.paceNt) localStorage.setItem(K_PACE_NT, String(d.paceNt));
+    if (d.font) localStorage.setItem(K_FONT, String(d.font));
+    if (d.theme) localStorage.setItem(K_THEME, d.theme);
+    if (d.days && typeof d.days === "object") {
+      Object.keys(d.days).forEach((ds) => {
+        if (isValidYmd(ds)) localStorage.setItem(K_DAY + ds, String(parseInt(d.days[ds], 10) || 0));
+      });
+    }
     applyTheme();
-    renderMore();
-  });
-
-  $("resetZero").onclick = () => {
+    applyFont();
+  }
+  function runBackup() {
+    if (!backupOn()) return;
+    try { localStorage.setItem(K_BACKUP, JSON.stringify(collectData())); } catch (e) {}
+  }
+  function backupSavedAt() {
+    try {
+      const d = JSON.parse(localStorage.getItem(K_BACKUP) || "null");
+      return d && d.exportedAt ? d.exportedAt : null;
+    } catch (e) { return null; }
+  }
+  function exportData() {
+    const blob = new Blob([JSON.stringify(collectData(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lifestudy-500-" + todayStr() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast("데이터를 파일로 내보냈어요");
+  }
+  function resetZeroRun() {
     ALL_BOOKS.forEach((b) => localStorage.setItem(K_BOOK + b.id, "0"));
     localStorage.removeItem(K_PLANS);
     const keys = [];
@@ -2004,16 +2076,136 @@
       if (k && (k.indexOf(K_DAY) === 0 || k.indexOf(K_PDAY) === 0)) keys.push(k);
     }
     keys.forEach((k) => localStorage.removeItem(k));
+    getPlans();
     toast("0편부터 다시 시작해요");
-    renderMore();
-  };
-  $("resetMine").onclick = () => {
+  }
+  function resetMineRun() {
     ALL_BOOKS.forEach((b) => {
       if (b.init > 0) localStorage.setItem(K_BOOK + b.id, String(b.init));
       else localStorage.removeItem(K_BOOK + b.id);
     });
     toast("내 진도(" + MY_TOTAL + "편)로 되돌렸어요");
-    renderMore();
+  }
+
+  function sheetClose(label) {
+    return '<div class="sheet-actions"><button type="button" class="btn-ghost" data-act="close">' + (label || "닫기") + "</button></div>";
+  }
+  function openMoreSheet(key) {
+    if (key === "tutorial") {
+      openSheet("<h3>튜토리얼</h3>"
+        + '<div class="sheet-body">'
+        + "<p><b>1. 일정 만들기</b><br>대시보드에서 <b>일정 만들기</b>를 누르고 읽을 범위(구약·신약·특정 권)와 하루 분량을 정해요.</p>"
+        + "<p><b>2. 오늘 읽을 분량</b><br>계획 카드에 오늘 읽을 부분이 나옵니다. <b>읽기 시작</b>을 누르면 앱 안에서 바로 본문이 열려요.</p>"
+        + "<p><b>3. 읽음 표시</b><br>다 읽은 날은 <b>읽음 표시</b>를 누르면 진도가 넘어가고 주간 달력에 표시돼요.</p>"
+        + "<p><b>4. 진도 수정</b><br>카드 오른쪽 <b>⋮ → 진도 수정</b>에서 밀린 일정을 오늘로 맞추거나 권별 진도를 직접 고칠 수 있어요.</p>"
+        + "<p><b>5. 통계</b><br>통계 탭에서 최근 4주 그래프와 500편 마일스톤 배지를 볼 수 있어요.</p>"
+        + "</div>" + sheetClose("닫기"));
+      return;
+    }
+    if (key === "cloud") {
+      openSheet("<h3>클라우드 동기화</h3>"
+        + '<div class="sheet-body">'
+        + "<p><b>피클 앱에서 열었을 때</b><br>진도·계획·읽은 날짜가 피클 안에 자동으로 보관돼요.</p>"
+        + "<p><b>공유 웹 주소로 열었을 때</b><br>기록은 지금 쓰는 브라우저에만 저장돼요. 브라우저 기록을 지우거나 다른 기기에서 열면 처음 화면부터 시작해요.</p>"
+        + '<p class="muted">기록을 옮기려면 데이터 내보내기로 파일을 저장한 뒤 다른 기기에서 데이터 가져오기로 불러오세요.</p>'
+        + "</div>" + sheetClose("닫기"));
+      return;
+    }
+    if (key === "backup") {
+      const at = backupSavedAt();
+      const when = at ? at.slice(0, 10) + " " + at.slice(11, 16).replace("T", "") : "";
+      openSheet("<h3>자동 백업 사용</h3>"
+        + '<div class="sheet-body">'
+        + "<p>켜 두면 앱을 열 때마다 지금 기록(진도·계획·읽은 날짜)을 이 기기에 백업해 둡니다.</p>"
+        + '<p class="muted">' + (at ? "마지막 백업: " + when : "아직 백업이 없어요") + "</p>"
+        + "</div>"
+        + '<div class="sheet-row"><span class="k">자동 백업</span><div class="seg">'
+        + '<button type="button" data-backup="0"' + (backupOn() ? "" : ' class="on"') + ">사용 안 함</button>"
+        + '<button type="button" data-backup="1"' + (backupOn() ? ' class="on"' : "") + ">사용</button>"
+        + "</div></div>"
+        + '<div class="sheet-row"><span class="k">백업에서 복원</span><button type="button" class="btn-ghost" style="height:40px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:700;" data-act="restorebackup">복원</button></div>'
+        + sheetClose("닫기"));
+      return;
+    }
+    if (key === "login") {
+      openSheet("<h3>ministrybooks.org 로그인 저장</h3>"
+        + '<div class="sheet-body">'
+        + "<p>이 앱에는 「라이프 스타디」 한국어 본문 1,979편이 이미 들어 있어요. ministrybooks.org에 로그인하지 않아도 앱 안에서 바로 읽을 수 있습니다.</p>"
+        + '<p class="muted">읽기 설정은 여기서 조절하세요.</p>'
+        + "</div>"
+        + '<div class="sheet-row"><span class="k">본문 글자 크기</span><div class="seg">'
+        + FONT_STEPS.map((n) => '<button type="button" data-fs="' + n + '">' + (n === 15 ? "작게" : n === 17 ? "보통" : "크게") + "</button>").join("")
+        + "</div></div>"
+        + '<div class="sheet-row"><span class="k">테마</span><div class="seg">'
+        + '<button type="button" data-theme="light">라이트</button>'
+        + '<button type="button" data-theme="dark">다크</button>'
+        + "</div></div>"
+        + sheetClose("닫기"));
+      renderMore();
+      return;
+    }
+    if (key === "about") {
+      openSheet("<h3>앱 정보</h3>"
+        + '<div class="sheet-body">'
+        + "<p><b>500 라이프 스타디</b> · 전체 1,979편<br>구약 862편(20권) · 신약 1,117편(21권)</p>"
+        + "<p>「라이프 스타디」 한국어판 공개 목록을 그대로 담았고, 500편 마일스톤과 7가지 배지로 진도를 볼 수 있어요.</p>"
+        + '<p class="muted">진도·계획·읽은 날짜는 이 기기에 저장됩니다.</p>'
+        + "</div>"
+        + '<div class="sheet-row"><span class="k">0편부터 다시 시작</span><button type="button" class="v danger" data-act="reset0">초기화</button></div>'
+        + (MY_TOTAL > 0 ? '<div class="sheet-row"><span class="k">내 진도(' + MY_TOTAL + '편)로 되돌리기</span><button type="button" class="v" data-act="resetmine">되돌리기</button></div>' : "")
+        + sheetClose("닫기"));
+      return;
+    }
+    if (key === "copyright") {
+      openSheet("<h3>저작권 안내</h3>"
+        + '<div class="sheet-body">'
+        + "<p>「라이프 스타디」 한국어판 본문과 메시지 제목의 저작권은 한국복음서원(Living Stream Ministry)에 있습니다.</p>"
+        + "<p>이 앱은 개인이 말씀을 읽기 위해 만든 비공식 앱이며, 본문을 상업적으로 이용하거나 다시 배포하지 않습니다.</p>"
+        + '<p class="muted">성경 구절은 회복역을 따랐습니다.</p>'
+        + "</div>" + sheetClose("닫기"));
+      return;
+    }
+    if (key === "bug") {
+      openSheet("<h3>버그 신고</h3>"
+        + '<div class="sheet-body">'
+        + "<p>화면이 이상하거나 기록이 사라졌다면, 화면 캡처와 함께 어떤 화면에서 그랬는지 알려 주세요.</p>"
+        + '<p class="muted">이 앱을 만들어 준 피클에게 말씀해 주시면 다음 업데이트에서 고칠게요.</p>'
+        + "</div>" + sheetClose("닫기"));
+      return;
+    }
+  }
+
+  $("scrMore").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-more]");
+    if (!row) return;
+    const key = row.dataset.more;
+    if (key === "export") { exportData(); return; }
+    if (key === "import") {
+      const f = $("importFile");
+      if (f) { f.value = ""; f.click(); }
+      return;
+    }
+    openMoreSheet(key);
+  });
+
+  $("importFile").onchange = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(String(r.result));
+        if (!d || typeof d !== "object" || (!d.books && !d.plans && !d.start)) throw new Error("bad");
+        applyData(d);
+        renderDash();
+        renderStats();
+        renderMore();
+        toast("데이터를 가져왔어요");
+      } catch (err) {
+        toast("파일을 읽을 수 없어요");
+      }
+    };
+    r.readAsText(f);
   };
 
   /* ---------------- 시트 ---------------- */
@@ -2027,10 +2219,9 @@
   function openPlanMenu(pid) {
     const p = getPlans().find((x) => x.id === pid);
     if (!p) return;
-    const canDelete = getPlans().length > 1;
     openSheet('<h3>' + esc(p.name) + "</h3>"
       + '<button type="button" class="menu-item" data-act="editplan" data-id="' + esc(pid) + '">계획 수정</button>'
-      + (canDelete ? '<button type="button" class="menu-item danger" data-act="delplan" data-id="' + esc(pid) + '">계획 삭제</button>' : "")
+      + '<button type="button" class="menu-item danger" data-act="delplan" data-id="' + esc(pid) + '">계획 삭제</button>'
       + '<button type="button" class="menu-item" data-act="close">닫기</button>');
   }
 
@@ -2087,10 +2278,46 @@
       sw.classList.add("on");
       return;
     }
+    const bk = e.target.closest("[data-backup]");
+    if (bk) {
+      localStorage.setItem(K_BACKUP_ON, bk.dataset.backup);
+      if (bk.dataset.backup === "1") { runBackup(); toast("자동 백업을 켰어요"); }
+      else toast("자동 백업을 껐어요");
+      openMoreSheet("backup");
+      return;
+    }
+    const fsb = e.target.closest("[data-fs]");
+    if (fsb) {
+      localStorage.setItem(K_FONT, fsb.dataset.fs);
+      applyFont();
+      renderMore();
+      return;
+    }
+    const thb = e.target.closest("button[data-theme]");
+    if (thb) {
+      localStorage.setItem(K_THEME, thb.dataset.theme);
+      applyTheme();
+      renderMore();
+      return;
+    }
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const a = act.dataset.act;
     if (a === "close") { closeSheet(); return; }
+    if (a === "reset0") { resetZeroRun(); closeSheet(); renderDash(); renderStats(); toast("0편부터 다시 시작해요"); return; }
+    if (a === "resetmine") { resetMineRun(); closeSheet(); renderDash(); renderStats(); return; }
+    if (a === "restorebackup") {
+      try {
+        const d = JSON.parse(localStorage.getItem(K_BACKUP) || "null");
+        if (!d) { toast("복원할 백업이 없어요"); return; }
+        applyData(d);
+        closeSheet();
+        renderDash();
+        renderStats();
+        toast("백업에서 복원했어요");
+      } catch (err) { toast("복원할 백업이 없어요"); }
+      return;
+    }
     if (a === "delplan") {
       const id = act.dataset.id;
       savePlans(getPlans().filter((p) => p.id !== id));
@@ -2141,6 +2368,7 @@
   renderDash();
   renderStats();
   renderMore();
+  runBackup();
   show("scrDash", "대시보드");
 })();
 </script>
