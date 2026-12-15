@@ -2112,7 +2112,12 @@
     }
     if (key === "backup") {
       const at = backupSavedAt();
-      const when = at ? at.slice(0, 10) + " " + at.slice(11, 16).replace("T", "") : "";
+      const p2 = (n) => String(n).padStart(2, "0");
+      const when = at ? (() => {
+        const d = new Date(at);
+        if (isNaN(d.getTime())) return "";
+        return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+      })() : "";
       openSheet("<h3>자동 백업 사용</h3>"
         + '<div class="sheet-body">'
         + "<p>켜 두면 앱을 열 때마다 지금 기록(진도·계획·읽은 날짜)을 이 기기에 백업해 둡니다.</p>"
