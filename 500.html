@@ -729,6 +729,10 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 12px 24px calc(env(safe-area-inset-bottom) + 20px);
   }
+  /* 넓은 화면(공유 웹)에서도 휴대폰 폭으로 보이게 */
+  html[data-wide] .wiz-top,
+  html[data-wide] .wiz-body,
+  html[data-wide] .wiz-foot { max-width: 430px; margin-left: auto; margin-right: auto; }
   .wiz-nav {
     min-width: 76px; font-size: 17px; font-weight: 700;
     letter-spacing: .12em; text-indent: .12em; text-transform: uppercase;
