@@ -1,0 +1,16 @@
+{
+  "name": "500 라이프 스타디",
+  "short_name": "500 LS",
+  "start_url": "./500.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#009146",
+  "icons": [
+    {
+      "src": "icon-500.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
