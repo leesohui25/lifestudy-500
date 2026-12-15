@@ -2840,7 +2840,7 @@
       const sd = wizStartDate();
       const probe = {
         book: wiz.book && wiz.book !== "all" ? wiz.book : null,
-        start: ymd(sd), weekMsgs: wizWeekMsgs(), fromMsg: fromMsg, days: D
+        start: ymd(sd), weekMsgs: wizWeekMsgs(), fromMsg: startMsg, days: D
       };
       const ed = wizardEndsOn(probe);
       const pad2 = (n) => String(n).padStart(2, "0");
