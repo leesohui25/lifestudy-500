@@ -2673,7 +2673,7 @@
     if (!D.length) return null;
     const books = wizardScopeBooks(p);
     const total = books.reduce((s2, b) => s2 + b.total, 0);
-    const left = total - wizardStartMsg(p) + 1;
+    let left = total - wizardStartMsg(p) + 1;
     if (left <= 0) return null;
     const amts = wizardAmounts(p);
     const s = parseYmd(p.start);
