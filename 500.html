@@ -1933,18 +1933,15 @@
   function alignScheduleToday() {
     const p = editPlan();
     if (!p) return;
-    let baseDay = null;
-    kindsOf(p).forEach((k) => {
+    const info = kindsOf(p).map((k) => {
       const books = scopeBooksOf(p, k);
       const pace = scopePaceOf(p, k) || 1;
       const total = books.reduce((s, b) => s + b.total, 0);
-      const read = sumRead(books);
-      if (read < total) {
-        const d = Math.floor(read / pace);
-        if (baseDay === null || d < baseDay) baseDay = d;
-      }
+      return { read: sumRead(books), pace: pace, total: total };
     });
-    if (baseDay === null) baseDay = 0;
+    const live = info.filter((x) => x.read < x.total);
+    const base = live.length ? live[0] : info[0];
+    const baseDay = Math.floor(base.read / base.pace);
     const s = new Date();
     s.setDate(s.getDate() - baseDay);
     const sy = ymd(s);
