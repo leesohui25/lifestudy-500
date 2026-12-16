@@ -1019,6 +1019,306 @@
 
   .rd-done:active { transform: scale(0.99); }
 
+  /* ---------- 줄치기 (하이라이트) ---------- */
+  .rd-icon {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .rd-icon svg { width: 18px; height: 18px; display: block; }
+  .rd-icon.on { background: var(--brand); color: #FFFFFF; }
+  .rd-icon:active { opacity: 0.6; }
+
+  mark.hl {
+    color: inherit;
+    padding: 0.02em 0.06em;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+  }
+
+  mark.hl-y { background: #FFE066; }
+  mark.hl-m { background: #A9EFC4; }
+  mark.hl-b { background: #A8DBFF; }
+  mark.hl-p { background: #FFBBD6; }
+
+  @media (prefers-color-scheme: dark) {
+    mark.hl-y { background: rgba(255, 214, 64, 0.30); }
+    mark.hl-m { background: rgba(74, 208, 129, 0.28); }
+    mark.hl-b { background: rgba(110, 190, 255, 0.28); }
+    mark.hl-p { background: rgba(255, 150, 190, 0.28); }
+  }
+
+  body.pen-mode .rd-body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body.pen-mode .rd-body p { cursor: pointer; }
+
+  .hl-flash { animation: hlflash 1.5s ease; }
+
+  @keyframes hlflash {
+    0%, 100% { background-color: transparent; }
+    30% { background-color: var(--brand-soft); }
+  }
+
+  .rd-wrap.hl-open {
+    padding-bottom: calc(186px + env(safe-area-inset-bottom));
+  }
+
+  .rd-hlbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    z-index: 8;
+    display: none;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 18px rgba(0, 40, 18, 0.08);
+    padding: 8px 14px 10px;
+  }
+
+  .rd-hlbar.show { display: block; }
+
+  .rd-hlbar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .hl-hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hl-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .hl-close {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+
+  .hl-colors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hl-sw {
+    appearance: none;
+    border: 2px solid transparent;
+    width: 46px;
+    height: 34px;
+    border-radius: 10px;
+    padding: 0;
+    flex: none;
+    cursor: pointer;
+  }
+
+  .hl-sw.y { background: #FFE066; }
+  .hl-sw.m { background: #A9EFC4; }
+  .hl-sw.b { background: #A8DBFF; }
+  .hl-sw.p { background: #FFBBD6; }
+  .hl-sw.on { border-color: var(--ink); }
+
+  .hl-sw.erase {
+    width: auto;
+    padding: 0 12px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .hl-sw.erase.on { border-color: var(--brand); color: var(--brand); }
+
+  .hl-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .hl-sheet.hidden { display: none; }
+
+  .hl-sheet-back {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 20, 13, 0.42);
+  }
+
+  .hl-sheet-body {
+    position: relative;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+    max-height: 74vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .hl-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hl-sheet-title { font-size: 15px; font-weight: 800; }
+
+  .hl-sheet-x {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 16px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+
+  .hl-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    background: var(--surface-soft);
+    padding: 3px;
+    border-radius: 11px;
+  }
+
+  .hl-tabs button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .hl-tabs button.on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .hl-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+  }
+
+  .hl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    cursor: pointer;
+  }
+
+  .hl-item-mid {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hl-item-text {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    word-break: keep-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .hl-item-meta {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .hl-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex: none;
+  }
+
+  .hl-dot.y { background: #FFD84D; }
+  .hl-dot.m { background: #5FD79A; }
+  .hl-dot.b { background: #6EC3FF; }
+  .hl-dot.p { background: #FF9BC0; }
+
+  .hl-del {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 16px;
+    padding: 0 2px;
+    flex: none;
+    cursor: pointer;
+  }
+
+  .hl-empty {
+    padding: 26px 10px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -1178,6 +1478,37 @@
 
 <section class="wrap hidden" id="viewBook"></section>
 <section class="wrap rd-wrap hidden" id="viewReader"></section>
+<div class="rd-hlbar" id="rdHlBar" aria-hidden="true">
+  <div class="rd-hlbar-inner">
+    <div class="hl-hint-row">
+      <span class="hl-hint" id="hlHint">문장을 눌러 줄을 그어요</span>
+      <button type="button" class="hl-close" id="hlClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="hl-colors" id="hlColors">
+      <button type="button" class="hl-sw y" data-c="y" aria-label="노랑"></button>
+      <button type="button" class="hl-sw m" data-c="m" aria-label="민트"></button>
+      <button type="button" class="hl-sw b" data-c="b" aria-label="하늘"></button>
+      <button type="button" class="hl-sw p" data-c="p" aria-label="분홍"></button>
+      <button type="button" class="hl-sw erase" data-c="erase">지우개</button>
+    </div>
+  </div>
+</div>
+
+<div class="hl-sheet hidden" id="hlSheet">
+  <div class="hl-sheet-back" id="hlSheetBack"></div>
+  <div class="hl-sheet-body">
+    <div class="hl-sheet-head">
+      <span class="hl-sheet-title">줄친 구절</span>
+      <button type="button" class="hl-sheet-x" id="hlSheetX" aria-label="닫기">✕</button>
+    </div>
+    <div class="hl-tabs" id="hlTabs">
+      <button type="button" data-scope="msg" class="on">이 편</button>
+      <button type="button" data-scope="all">전체</button>
+    </div>
+    <div class="hl-list" id="hlList"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="ls-data-index.js"></script>
@@ -2038,6 +2369,18 @@
     document.getElementById("viewHome").classList.toggle("hidden", v !== "home");
     document.getElementById("viewBook").classList.toggle("hidden", v !== "book");
     document.getElementById("viewReader").classList.toggle("hidden", v !== "reader");
+    if (v !== "reader") {
+      penMode = false;
+      pendingSel = null;
+      markEdit = null;
+      pendingScroll = null;
+      document.body.classList.remove("pen-mode");
+      const hlBar = document.getElementById("rdHlBar");
+      if (hlBar) { hlBar.classList.remove("show"); hlBar.setAttribute("aria-hidden", "true"); }
+      const hlSheet = document.getElementById("hlSheet");
+      if (hlSheet) hlSheet.classList.add("hidden");
+      document.getElementById("viewReader").classList.remove("hl-open");
+    }
   }
 
   function goHome() {
@@ -2224,11 +2567,22 @@
     const el = document.getElementById("viewReader");
     const book = bookById(reader.gid);
     const fk = getFontKey();
+    penMode = false;
+    pendingSel = null;
+    markEdit = null;
+    document.body.classList.remove("pen-mode");
+    hideHlBar();
     applyFont();
     el.innerHTML = ''
       + '<div class="rd-bar">'
       +   '<button type="button" class="back-btn" id="rdBack">‹ ' + (reader.from === "book" ? "목록" : "진도표") + "</button>"
       +   '<div class="rd-mid" id="rdMid">' + esc(book ? book.name : "본문") + "</div>"
+      +   '<button type="button" class="rd-icon" id="rdPen" aria-label="형광펜">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.2l6.3 3.6-7 8.4-4.6.7-1.5-4.4z"/><path d="M4 20.5h16"/></svg>'
+      +   "</button>"
+      +   '<button type="button" class="rd-icon" id="rdHlList" aria-label="줄친 구절">'
+      +     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.4 6h.01M4.4 12h.01M4.4 18h.01"/></svg>'
+      +   "</button>"
       +   '<div class="font-seg" id="fontSeg">'
       +     '<button type="button" data-fs="small" class="' + (fk === "small" ? "on" : "") + '">작게</button>'
       +     '<button type="button" data-fs="normal" class="' + (fk === "normal" ? "on" : "") + '">보통</button>'
@@ -2239,6 +2593,8 @@
       + '<div class="rd-foot"><div class="rd-foot-inner" id="rdFoot"></div></div>';
 
     document.getElementById("rdBack").addEventListener("click", readerBackTo);
+    document.getElementById("rdPen").addEventListener("click", () => setPenMode(!penMode));
+    document.getElementById("rdHlList").addEventListener("click", openHlSheet);
     document.getElementById("fontSeg").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-fs]");
       if (!b) return;
@@ -2271,14 +2627,21 @@
     renderReaderBody(true);
   }
 
-  function paraHtml(p) {
+  function paraHtml(p, i) {
     const t = p[0];
-    const text = esc(p[1]);
-    if (t === "h1") return '<p class="rd-h1">' + text + "</p>";
-    if (t === "h2") return '<p class="rd-h2">' + text + "</p>";
-    if (t === "h3") return '<p class="rd-h3">' + text + "</p>";
-    if (t === "ref") return '<p class="rd-ref">' + text + "</p>";
-    return '<p class="rd-p">' + text + "</p>";
+    const raw = String(p[1] == null ? "" : p[1]);
+    const spans = [];
+    for (let k = 0; k < curHls.length; k += 1) {
+      if (curHls[k].p === i) spans.push(curHls[k]);
+    }
+    spans.sort((a, b) => a.s - b.s);
+    const text = markText(raw, spans);
+    const attr = ' data-pi="' + i + '"';
+    if (t === "h1") return '<p class="rd-h1"' + attr + ">" + text + "</p>";
+    if (t === "h2") return '<p class="rd-h2"' + attr + ">" + text + "</p>";
+    if (t === "h3") return '<p class="rd-h3"' + attr + ">" + text + "</p>";
+    if (t === "ref") return '<p class="rd-ref"' + attr + ">" + text + "</p>";
+    return '<p class="rd-p"' + attr + ">" + text + "</p>";
   }
 
   function renderReaderBody(resetScroll) {
@@ -2287,10 +2650,14 @@
     const foot = document.getElementById("rdFoot");
     const mid = document.getElementById("rdMid");
     const msgs = reader.list;
+    pendingSel = null;
+    markEdit = null;
+    if (!penMode) hideHlBar();
     if (reader.appx) {
       const appx = reader.appxData || [];
       const title = appxTitle(appx) || "부록";
       const book0 = bookById(reader.gid);
+      curHls = hlGet(reader.gid, "appx");
       mid.innerHTML = "<b>부록</b> · " + esc(book0 ? book0.name : "");
       content.innerHTML = ''
         + '<div class="rd-head">'
@@ -2302,6 +2669,7 @@
       foot.innerHTML = '<button type="button" class="rd-nav" id="rdBack2">목록으로</button>';
       document.getElementById("rdBack2").addEventListener("click", readerBackTo);
       window.scrollTo(0, 0);
+      applyPendingScroll("appx");
       return;
     }
     if (!msgs || !msgs.length) { content.innerHTML = '<div class="rd-loading">본문을 찾지 못했어요.</div>'; return; }
@@ -2310,6 +2678,7 @@
     const read = getBookRead(book);
     const m = msgs[reader.i];
     const isRead = m.g <= read;
+    curHls = hlGet(reader.gid, m.g);
     const srcMeta = (idxOf(reader.gid).srcs || []).find((s) => s.name === m.book);
 
     mid.innerHTML = "<b>" + esc(book.name) + "</b> " + m.g + "번 · " + (reader.i + 1) + "/" + msgs.length;
@@ -2343,7 +2712,602 @@
 
     if (resetScroll) window.scrollTo(0, 0);
     else window.scrollTo(0, Math.min(keep, document.body.scrollHeight));
+    applyPendingScroll(m.g);
   }
+
+  /* ================= 줄치기(하이라이트) ================= */
+
+  const HL_COLORS = ["y", "m", "b", "p"];
+  const HL_COLOR_KEY = "ls_hl_color";
+  const HL_MIN_SENT = 8;
+
+  const savedHlColor = localStorage.getItem(HL_COLOR_KEY);
+  let penMode = false;
+  let penErase = false;
+  let penColor = HL_COLORS.indexOf(savedHlColor) >= 0 ? savedHlColor : "y";
+  let curHls = [];
+  let pendingSel = null;
+  let markEdit = null;
+  let hlBarMode = null;
+  let hlScope = "msg";
+  let pendingScroll = null;
+
+  function hlKey(gid, g) {
+    return "ls_hl_" + gid + "_" + g;
+  }
+
+  function hlGet(gid, g) {
+    try {
+      const raw = localStorage.getItem(hlKey(gid, g));
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((x) => x && typeof x.p === "number" && typeof x.s === "number" && typeof x.e === "number" && x.e > x.s && HL_COLORS.indexOf(x.c) >= 0);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function hlSet(gid, g, arr) {
+    if (!arr || !arr.length) localStorage.removeItem(hlKey(gid, g));
+    else localStorage.setItem(hlKey(gid, g), JSON.stringify(arr));
+  }
+
+  function curMsg() {
+    if (reader.appx || !reader.list || !reader.list.length) return null;
+    return reader.list[reader.i] || null;
+  }
+
+  function hlCtx() {
+    if (reader.appx) return { gid: reader.gid, g: "appx" };
+    const m = curMsg();
+    if (!m) return null;
+    return { gid: reader.gid, g: m.g };
+  }
+
+  function curParas() {
+    if (reader.appx) return (reader.appxData && reader.appxData[2]) || null;
+    const m = curMsg();
+    return (m && m.paras) || null;
+  }
+
+  function curParaText(pi) {
+    const arr = curParas();
+    if (!arr || !arr[pi]) return "";
+    return String(arr[pi][1] == null ? "" : arr[pi][1]);
+  }
+
+  function rdBodyEl() {
+    return document.querySelector("#rdContent .rd-body");
+  }
+
+  function paraElOf(node) {
+    let el = node;
+    if (!el) return null;
+    if (el.nodeType === 3) el = el.parentNode;
+    if (!el || !el.closest) return null;
+    return el.closest("[data-pi]");
+  }
+
+  function offsetAt(pEl, node, off) {
+    try {
+      const r = document.createRange();
+      r.setStart(pEl, 0);
+      r.setEnd(node, off);
+      return r.toString().length;
+    } catch (e) {
+      return -1;
+    }
+  }
+
+  function caretAt(x, y) {
+    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if (document.caretPositionFromPoint) {
+      const cp = document.caretPositionFromPoint(x, y);
+      if (cp) return { startContainer: cp.offsetNode, startOffset: cp.offset };
+    }
+    return null;
+  }
+
+  /* 문장 경계: 문장부호 + 닫는 따옴표 뒤의 띄어쓰기. 너무 짧은 조각은 앞뒤 문장에 붙인다. */
+  function paraSentences(text) {
+    const n = text.length;
+    const raw = [];
+    let start = 0;
+    let i = 0;
+    while (i < n) {
+      const ch = text.charAt(i);
+      if (ch !== "." && ch !== "?" && ch !== "!" && ch !== "。") { i += 1; continue; }
+      let j = i + 1;
+      while (j < n && "」』”’\"')）]…".indexOf(text.charAt(j)) >= 0) j += 1;
+      if (j < n && !/\s/.test(text.charAt(j))) { i = j; continue; }
+      raw.push({ s: start, e: j });
+      while (j < n && /\s/.test(text.charAt(j))) j += 1;
+      start = j;
+      i = j;
+    }
+    if (start < n) raw.push({ s: start, e: n });
+
+    const clean = [];
+    for (let k = 0; k < raw.length; k += 1) {
+      let s = raw[k].s;
+      let e = raw[k].e;
+      while (s < e && /\s/.test(text.charAt(s))) s += 1;
+      while (e > s && /\s/.test(text.charAt(e - 1))) e -= 1;
+      if (e > s) clean.push({ s: s, e: e });
+    }
+    for (let k = clean.length - 2; k >= 0; k -= 1) {
+      if (clean[k].e - clean[k].s < HL_MIN_SENT) {
+        clean[k + 1].s = clean[k].s;
+        clean.splice(k, 1);
+      }
+    }
+    return clean;
+  }
+
+  function sentenceAt(pi, off) {
+    const sents = paraSentences(curParaText(pi));
+    if (!sents.length) return null;
+    for (let k = 0; k < sents.length; k += 1) {
+      if (off < sents[k].e) return sents[k];
+    }
+    return sents[sents.length - 1];
+  }
+
+  function markText(text, spans) {
+    if (!spans || !spans.length) return esc(text);
+    let out = "";
+    let cur = 0;
+    for (let k = 0; k < spans.length; k += 1) {
+      const sp = spans[k];
+      const s = Math.max(cur, Math.min(text.length, sp.s));
+      const e = Math.max(s, Math.min(text.length, sp.e));
+      if (e <= cur) continue;
+      if (s > cur) out += esc(text.slice(cur, s));
+      out += '<mark class="hl hl-' + sp.c + '" data-hs="' + s + '" data-he="' + e + '" data-c="' + sp.c + '">' + esc(text.slice(s, e)) + "</mark>";
+      cur = e;
+    }
+    if (cur < text.length) out += esc(text.slice(cur));
+    return out;
+  }
+
+  function paintBody() {
+    const body = rdBodyEl();
+    if (!body) return;
+    const ctx = hlCtx();
+    curHls = ctx ? hlGet(ctx.gid, ctx.g) : [];
+    const arr = curParas();
+    if (!arr) return;
+    const keep = window.scrollY;
+    body.innerHTML = arr.map(paraHtml).join("");
+    window.scrollTo(0, keep);
+  }
+
+  function hlApplySpans(spans, c) {
+    const ctx = hlCtx();
+    if (!ctx || !spans || !spans.length) return false;
+    let arr = hlGet(ctx.gid, ctx.g);
+    for (let k = 0; k < spans.length; k += 1) {
+      const sp = spans[k];
+      arr = arr.filter((x) => !(x.p === sp.p && x.s < sp.e && sp.s < x.e));
+      if (c) arr.push({ p: sp.p, s: sp.s, e: sp.e, c: c, t: String(sp.t || "").slice(0, 160), at: Date.now() });
+    }
+    arr.sort((a, b) => a.p - b.p || a.s - b.s);
+    hlSet(ctx.gid, ctx.g, arr);
+    return true;
+  }
+
+  function tapSentence(pi, sent) {
+    const ctx = hlCtx();
+    if (!ctx) return;
+    const text = curParaText(pi);
+    const arr = hlGet(ctx.gid, ctx.g);
+    const hits = arr.filter((x) => x.p === pi && x.s < sent.e && sent.s < x.e);
+
+    if (penErase) {
+      if (!hits.length) { toast("줄친 곳을 눌러 주세요"); return; }
+      hlSet(ctx.gid, ctx.g, arr.filter((x) => hits.indexOf(x) < 0));
+      paintBody();
+      renderHlSheetIfOpen();
+      toast("줄을 지웠어요");
+      return;
+    }
+
+    if (hits.length) {
+      const same = hits.every((x) => x.c === penColor);
+      if (same) {
+        hlSet(ctx.gid, ctx.g, arr.filter((x) => hits.indexOf(x) < 0));
+        toast("줄을 지웠어요");
+      } else {
+        hits.forEach((x) => { x.c = penColor; });
+        hlSet(ctx.gid, ctx.g, arr);
+        toast("색을 바꿨어요");
+      }
+      paintBody();
+      renderHlSheetIfOpen();
+      return;
+    }
+
+    hlApplySpans([{ p: pi, s: sent.s, e: sent.e, t: text.slice(sent.s, sent.e).slice(0, 160) }], penColor);
+    paintBody();
+    renderHlSheetIfOpen();
+    toast("줄을 그었어요");
+  }
+
+  function clearSelection() {
+    try {
+      const s = window.getSelection();
+      if (s && s.removeAllRanges) s.removeAllRanges();
+    } catch (e) {}
+  }
+
+  function setPenMode(on) {
+    penMode = !!on;
+    document.body.classList.toggle("pen-mode", penMode);
+    const btn = document.getElementById("rdPen");
+    if (btn) btn.classList.toggle("on", penMode);
+    if (penMode) {
+      pendingSel = null;
+      markEdit = null;
+      clearSelection();
+      showHlBar("pen");
+    } else {
+      hideHlBar();
+    }
+  }
+
+  function showHlBar(mode) {
+    const bar = document.getElementById("rdHlBar");
+    const foot = document.getElementById("rdFoot");
+    const view = document.getElementById("viewReader");
+    if (!bar) return;
+    hlBarMode = mode;
+    if (foot && foot.offsetHeight) bar.style.bottom = foot.offsetHeight + "px";
+    if (view) view.classList.add("hl-open");
+    bar.classList.add("show");
+    bar.setAttribute("aria-hidden", "false");
+    renderBarState();
+  }
+
+  function hideHlBar() {
+    const bar = document.getElementById("rdHlBar");
+    const view = document.getElementById("viewReader");
+    hlBarMode = null;
+    if (bar) {
+      bar.classList.remove("show");
+      bar.setAttribute("aria-hidden", "true");
+    }
+    if (view) view.classList.remove("hl-open");
+  }
+
+  function renderBarState() {
+    const hint = document.getElementById("hlHint");
+    const colors = document.getElementById("hlColors");
+    if (!hint || !colors) return;
+    if (hlBarMode === "pen") hint.textContent = penErase ? "지울 줄을 눌러 주세요" : "문장을 눌러 줄을 그어요";
+    else if (hlBarMode === "sel") hint.textContent = "선택한 부분에 줄 긋기";
+    else if (hlBarMode === "mark") hint.textContent = "줄친 부분 고치기";
+    const sws = colors.querySelectorAll("button[data-c]");
+    for (let k = 0; k < sws.length; k += 1) {
+      const c = sws[k].getAttribute("data-c");
+      let on = false;
+      if (hlBarMode === "pen") on = penErase ? c === "erase" : c === penColor;
+      else if (hlBarMode === "mark" && markEdit) on = c === markEdit.c;
+      sws[k].classList.toggle("on", on);
+    }
+  }
+
+  function rangeToSpans(range) {
+    const body = rdBodyEl();
+    if (!body) return [];
+    const sp = paraElOf(range.startContainer);
+    const ep = paraElOf(range.endContainer);
+    if (!sp || !ep || !body.contains(sp) || !body.contains(ep)) return [];
+    const all = body.querySelectorAll("[data-pi]");
+    const si = Array.prototype.indexOf.call(all, sp);
+    const ei = Array.prototype.indexOf.call(all, ep);
+    if (si < 0 || ei < 0) return [];
+    const a = Math.min(si, ei);
+    const b = Math.max(si, ei);
+    const firstEl = si <= ei ? sp : ep;
+    const lastEl = si <= ei ? ep : sp;
+    const firstNode = si <= ei ? range.startContainer : range.endContainer;
+    const firstOff = si <= ei ? range.startOffset : range.endOffset;
+    const lastNode = si <= ei ? range.endContainer : range.startContainer;
+    const lastOff = si <= ei ? range.endOffset : range.startOffset;
+    const sStart = offsetAt(firstEl, firstNode, firstOff);
+    const sEnd = offsetAt(lastEl, lastNode, lastOff);
+    if (sStart < 0 || sEnd < 0) return [];
+    const out = [];
+    for (let i = a; i <= b; i += 1) {
+      const pi = parseInt(all[i].getAttribute("data-pi"), 10);
+      const text = curParaText(pi);
+      let s = i === a ? sStart : 0;
+      let e = i === b ? sEnd : text.length;
+      s = Math.max(0, Math.min(text.length, s));
+      e = Math.max(0, Math.min(text.length, e));
+      while (s < e && /\s/.test(text.charAt(s))) s += 1;
+      while (e > s && /\s/.test(text.charAt(e - 1))) e -= 1;
+      if (e > s) out.push({ p: pi, s: s, e: e, t: text.slice(s, e).slice(0, 160) });
+    }
+    return out;
+  }
+
+  function onSelectionChange() {
+    if (penMode) return;
+    const view = document.getElementById("viewReader");
+    if (!view || view.classList.contains("hidden")) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      if (hlBarMode === "sel") { pendingSel = null; hideHlBar(); }
+      return;
+    }
+    const spans = rangeToSpans(sel.getRangeAt(0));
+    if (!spans.length) {
+      if (hlBarMode === "sel") { pendingSel = null; hideHlBar(); }
+      return;
+    }
+    pendingSel = { spans: spans };
+    showHlBar("sel");
+  }
+
+  document.addEventListener("selectionchange", onSelectionChange);
+
+  function onReaderClick(e) {
+    const content = document.getElementById("rdContent");
+    const body = rdBodyEl();
+    if (!content || !body || !content.contains(e.target) || !body.contains(e.target)) return;
+    const pEl = paraElOf(e.target);
+    if (!pEl) return;
+    const pi = parseInt(pEl.getAttribute("data-pi"), 10);
+
+    if (penMode) {
+      let off = -1;
+      const caret = caretAt(e.clientX, e.clientY);
+      if (caret && caret.startContainer && pEl.contains(caret.startContainer)) {
+        off = offsetAt(pEl, caret.startContainer, caret.startOffset);
+      }
+      if (off < 0) {
+        const mk = e.target.closest ? e.target.closest("mark.hl") : null;
+        off = mk ? parseInt(mk.getAttribute("data-he"), 10) : curParaText(pi).length;
+      }
+      const sent = sentenceAt(pi, off);
+      if (sent) tapSentence(pi, sent);
+      return;
+    }
+
+    const mk = e.target.closest ? e.target.closest("mark.hl") : null;
+    if (mk) {
+      markEdit = {
+        p: pi,
+        s: parseInt(mk.getAttribute("data-hs"), 10),
+        e: parseInt(mk.getAttribute("data-he"), 10),
+        c: mk.getAttribute("data-c")
+      };
+      showHlBar("mark");
+    }
+  }
+
+  document.addEventListener("click", onReaderClick);
+
+  function bookNameOf(gid) {
+    const b = bookById(gid);
+    return b ? b.name : gid;
+  }
+
+  function collectAllHls() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf("ls_hl_") !== 0) continue;
+      const rest = k.slice(6);
+      const cut = rest.lastIndexOf("_");
+      if (cut <= 0) continue;
+      const gid = rest.slice(0, cut);
+      const g = rest.slice(cut + 1);
+      hlGet(gid, g).forEach((x) => {
+        items.push({ gid: gid, g: g, p: x.p, s: x.s, e: x.e, c: x.c, t: x.t, at: x.at || 0 });
+      });
+    }
+    items.sort((a, b) => (b.at || 0) - (a.at || 0));
+    return items;
+  }
+
+  function scrollToPara(pi) {
+    const body = rdBodyEl();
+    if (!body) return;
+    const el = body.querySelector('[data-pi="' + pi + '"]');
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("hl-flash");
+    setTimeout(() => el.classList.remove("hl-flash"), 1600);
+  }
+
+  function applyPendingScroll(g) {
+    if (!pendingScroll) return;
+    if (pendingScroll.gid !== reader.gid) return;
+    if (String(pendingScroll.g) !== String(g)) return;
+    const pi = pendingScroll.p;
+    pendingScroll = null;
+    setTimeout(() => scrollToPara(pi), 80);
+  }
+
+  function renderHlList() {
+    const list = document.getElementById("hlList");
+    if (!list) return;
+    list.innerHTML = "";
+    let items = [];
+    if (hlScope === "msg") {
+      const ctx = hlCtx();
+      if (ctx) {
+        hlGet(ctx.gid, ctx.g).forEach((x) => {
+          items.push({ gid: ctx.gid, g: ctx.g, p: x.p, s: x.s, e: x.e, c: x.c, t: x.t, at: x.at || 0 });
+        });
+        items.sort((a, b) => a.p - b.p || a.s - b.s);
+      }
+    } else {
+      items = collectAllHls();
+    }
+
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "hl-empty";
+      empty.textContent = hlScope === "msg" ? "이 편에 아직 줄친 곳이 없어요.\n본문에서 문장을 눌러 줄을 그어 보세요." : "아직 줄친 곳이 없어요.";
+      list.appendChild(empty);
+      return;
+    }
+
+    items.forEach((x) => {
+      const row = document.createElement("div");
+      row.className = "hl-item";
+
+      const dot = document.createElement("span");
+      dot.className = "hl-dot " + x.c;
+
+      const mid = document.createElement("div");
+      mid.className = "hl-item-mid";
+      const tx = document.createElement("div");
+      tx.className = "hl-item-text";
+      tx.textContent = x.t || "(본문)";
+      const meta = document.createElement("div");
+      meta.className = "hl-item-meta";
+      meta.textContent = bookNameOf(x.gid) + " " + (x.g === "appx" ? "부록" : x.g + "번");
+      mid.appendChild(tx);
+      mid.appendChild(meta);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "hl-del";
+      del.setAttribute("aria-label", "지우기");
+      del.textContent = "×";
+
+      row.appendChild(dot);
+      row.appendChild(mid);
+      row.appendChild(del);
+
+      row.addEventListener("click", (e) => {
+        if (e.target === del) return;
+        openFromHighlight(x);
+      });
+
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hlSet(x.gid, x.g, hlGet(x.gid, x.g).filter((y) => !(y.p === x.p && y.s === x.s && y.e === x.e)));
+        const ctx = hlCtx();
+        if (ctx && ctx.gid === x.gid && String(ctx.g) === String(x.g)) paintBody();
+        renderHlList();
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  function openFromHighlight(x) {
+    closeHlSheet();
+    const ctx = hlCtx();
+    if (ctx && ctx.gid === x.gid && String(ctx.g) === String(x.g)) {
+      scrollToPara(x.p);
+      return;
+    }
+    pendingScroll = { gid: x.gid, g: x.g, p: x.p };
+    if (x.g === "appx") openReader(x.gid, 0, reader.from, true);
+    else openReader(x.gid, parseInt(x.g, 10) - 1, reader.from);
+  }
+
+  function openHlSheet() {
+    const sheet = document.getElementById("hlSheet");
+    if (!sheet) return;
+    hlScope = "msg";
+    const tabs = document.querySelectorAll("#hlTabs button");
+    for (let i = 0; i < tabs.length; i += 1) {
+      tabs[i].classList.toggle("on", tabs[i].getAttribute("data-scope") === "msg");
+    }
+    sheet.classList.remove("hidden");
+    renderHlList();
+  }
+
+  function closeHlSheet() {
+    const sheet = document.getElementById("hlSheet");
+    if (sheet) sheet.classList.add("hidden");
+  }
+
+  function renderHlSheetIfOpen() {
+    const sheet = document.getElementById("hlSheet");
+    if (sheet && !sheet.classList.contains("hidden")) renderHlList();
+  }
+
+  (function initHlUi() {
+    const closeBtn = document.getElementById("hlClose");
+    if (!closeBtn) return;
+    closeBtn.addEventListener("click", () => {
+      if (penMode) { setPenMode(false); return; }
+      pendingSel = null;
+      markEdit = null;
+      clearSelection();
+      hideHlBar();
+    });
+
+    document.getElementById("hlColors").addEventListener("click", (e) => {
+      const btn = e.target.closest ? e.target.closest("button[data-c]") : null;
+      if (!btn) return;
+      const c = btn.getAttribute("data-c");
+
+      if (hlBarMode === "pen") {
+        if (c === "erase") {
+          penErase = !penErase;
+        } else {
+          penErase = false;
+          penColor = c;
+          localStorage.setItem(HL_COLOR_KEY, c);
+        }
+        renderBarState();
+        return;
+      }
+
+      if (hlBarMode === "sel" && pendingSel) {
+        hlApplySpans(pendingSel.spans, c === "erase" ? null : c);
+        pendingSel = null;
+        clearSelection();
+        paintBody();
+        hideHlBar();
+        renderHlSheetIfOpen();
+        toast(c === "erase" ? "줄을 지웠어요" : "줄을 그었어요");
+        return;
+      }
+
+      if (hlBarMode === "mark" && markEdit) {
+        const ctx = hlCtx();
+        if (ctx) {
+          const arr = hlGet(ctx.gid, ctx.g);
+          if (c === "erase") {
+            hlSet(ctx.gid, ctx.g, arr.filter((y) => !(y.p === markEdit.p && y.s < markEdit.e && markEdit.s < y.e)));
+            toast("줄을 지웠어요");
+          } else {
+            arr.forEach((y) => {
+              if (y.p === markEdit.p && y.s < markEdit.e && markEdit.s < y.e) y.c = c;
+            });
+            hlSet(ctx.gid, ctx.g, arr);
+            toast("색을 바꿨어요");
+          }
+          paintBody();
+        }
+        markEdit = null;
+        hideHlBar();
+        renderHlSheetIfOpen();
+      }
+    });
+
+    document.getElementById("hlSheetBack").addEventListener("click", closeHlSheet);
+    document.getElementById("hlSheetX").addEventListener("click", closeHlSheet);
+    document.getElementById("hlTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest ? e.target.closest("button[data-scope]") : null;
+      if (!btn) return;
+      hlScope = btn.getAttribute("data-scope");
+      const tabs = document.querySelectorAll("#hlTabs button");
+      for (let i = 0; i < tabs.length; i += 1) tabs[i].classList.toggle("on", tabs[i] === btn);
+      renderHlList();
+    });
+  })();
 
   /* ================= 오늘 분량 바로 열기 ================= */
 
