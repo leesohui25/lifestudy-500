@@ -2589,6 +2589,15 @@
     e.preventDefault();
     hlApplySelection(sw.dataset.sw);
   }, { passive: false });
+  /* 포인터 이벤트가 없는 브라우저용 */
+  if (!window.PointerEvent) {
+    $("hlFloat").addEventListener("touchstart", (e) => {
+      const sw = e.target.closest("[data-sw]");
+      if (!sw) return;
+      e.preventDefault();
+      hlApplySelection(sw.dataset.sw);
+    }, { passive: false });
+  }
 
   let hlSelT = null;
   document.addEventListener("selectionchange", () => {
