@@ -58,10 +58,15 @@ async function openReaderAt(offsetFromTop) {
 }
 
 async function boot() {
+  await new Promise(res => {
+    if (f.contentDocument && f.contentDocument.getElementById("otReadBtn")) return res();
+    f.addEventListener("load", res, { once: true });
+    setTimeout(res, 5000);
+  });
   d = f.contentDocument;
   w = f.contentWindow;
   attachErrors();
-  await sleep(800);
+  await sleep(400);
   say("home", d.title + " | bodyWidth=" + d.body.clientWidth);
 
   // 본문 열기
