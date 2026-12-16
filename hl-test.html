@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>하이라이트 테스트 4</title>
+<style>
+  body { font: 14px/1.5 sans-serif; margin: 0; padding: 10px; }
+  #out { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="out">running…</div>
+<iframe id="f" width="390" height="844" src="preview-test.html"></iframe>
+<script>
+const out = document.getElementById("out");
+const log = [];
+function say(k, v) { log.push(k + ": " + v); out.textContent = log.join("\n"); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+const f = document.getElementById("f");
+let d, w;
+let errs = [];
+
+function attach() {
+  w.addEventListener("error", e => errs.push("error:" + e.message));
+  const ce = w.console.error;
+  w.console.error = function () {
+    errs.push("console:" + Array.from(arguments).map(String).join(" "));
+    return ce.apply(w.console, arguments);
+  };
+}
+function para(i) { return d.querySelectorAll("#rdContent .rd-body [data-pi]")[i]; }
+function clickAt(el, x, y) {
+  el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y, view: w }));
+}
+function waitBody() {
+  return new Promise(res => {
+    let n = 0;
+    const t = setInterval(() => {
+      n += 1;
+      const b = d.querySelector("#rdContent .rd-body");
+      if (b || n > 120) { clearInterval(t); res(b); }
+    }, 100);
+  });
+}
+function marks() {
+  return Array.from(d.querySelectorAll("#rdContent mark.hl")).map(m => m.className.replace("hl hl-", "") + "|" + m.textContent.slice(0, 14));
+}
+function bar() { return d.getElementById("rdHlBar").className + " | " + d.getElementById("hlHint").textContent; }
+
+async function boot() {
+  await new Promise(res => {
+    if (f.contentDocument && f.contentDocument.getElementById("otReadBtn")) return res();
+    f.addEventListener("load", res, { once: true });
+    setTimeout(res, 5000);
+  });
+  d = f.contentDocument;
+  w = f.contentWindow;
+  attach();
+  await sleep(300);
+
+  d.getElementById("otReadBtn").click();
+  await waitBody();
+  await sleep(500);
+  say("reader", d.getElementById("rdMid").textContent);
+
+  // 1) 드래그 선택 → 바
+  w.focus();
+  const p = para(8);
+  const tn = p.firstChild;
+  const rg = d.createRange();
+  rg.setStart(tn, 0);
+  rg.setEnd(tn, Math.min(28, tn.length));
+  const sel = w.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(rg);
+  await sleep(400);
+  say("1.sel", "len=" + sel.toString().length + " | " + bar());
+
+  // 2) 아이폰처럼 선택이 먼저 풀린 경우
+  sel.removeAllRanges();
+  await sleep(400);
+  say("2.collapsed", "collapsed=" + sel.isCollapsed + " | " + bar());
+
+  // 3) 그래도 색이 먹는지
+  d.querySelector('#hlColors button[data-c="y"]').click();
+  await sleep(400);
+  say("3.applied", JSON.stringify(marks()) + " | " + bar());
+
+  // 4) 본문 다른 곳을 누르면 바가 닫히는지
+  sel.removeAllRanges();
+  sel.addRange(rg);
+  await sleep(300);
+  const other = para(10);
+  const ro = other.getBoundingClientRect();
+  clickAt(other, Math.round(ro.left + 10), Math.round(ro.top + 8));
+  await sleep(400);
+  say("4.tapElsewhere", bar());
+
+  // 5) 형광펜 모드는 그대로 동작
+  d.getElementById("rdPen").click();
+  await sleep(250);
+  const pp = para(10);
+  const rp = pp.getBoundingClientRect();
+  clickAt(pp, Math.round(rp.left + 12), Math.round(rp.top + 8));
+  await sleep(300);
+  say("5.pen", JSON.stringify(marks()) + " | " + bar());
+
+  say("errors", errs.length ? JSON.stringify(errs) : "0");
+}
+
+boot().catch(e => say("FATAL", e && e.stack ? e.stack : String(e)));
+</script>
+</body>
+</html>
