@@ -2,10 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>하이라이트 테스트</title>
+<title>하이라이트 테스트 3</title>
 <style>
   body { font: 14px/1.5 sans-serif; margin: 0; padding: 10px; }
-  #f { width: 390px; height: 844px; border: 1px solid #ccc; }
   #out { white-space: pre-wrap; }
 </style>
 </head>
@@ -21,10 +20,8 @@ function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 const f = document.getElementById("f");
 let d, w;
 let errs = [];
-let selEvents = 0;
 
 function attach() {
-  d.addEventListener("selectionchange", () => { selEvents += 1; });
   w.addEventListener("error", e => errs.push("error:" + e.message));
   const ce = w.console.error;
   w.console.error = function () {
@@ -34,11 +31,9 @@ function attach() {
 }
 
 function para(i) { return d.querySelectorAll("#rdContent .rd-body [data-pi]")[i]; }
-
 function clickAt(el, x, y) {
   el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y, view: w }));
 }
-
 function waitBody() {
   return new Promise(res => {
     let n = 0;
@@ -49,15 +44,13 @@ function waitBody() {
     }, 100);
   });
 }
-
 function marks() {
-  return Array.from(d.querySelectorAll("#rdContent mark.hl")).map(m => m.className.replace("hl hl-", "") + "|" + m.textContent.slice(0, 16));
+  return Array.from(d.querySelectorAll("#rdContent mark.hl")).map(m => m.className.replace("hl hl-", "") + "|" + m.textContent.slice(0, 14));
 }
-
-function tapParagraph(i, dy) {
+function tapParagraph(i) {
   const p = para(i);
   const r = p.getBoundingClientRect();
-  clickAt(p, Math.round(r.left + 12), Math.round(r.top + (dy || 8)));
+  clickAt(p, Math.round(r.left + 12), Math.round(r.top + 8));
 }
 
 async function boot() {
@@ -70,105 +63,75 @@ async function boot() {
   w = f.contentWindow;
   attach();
   await sleep(300);
-  say("home", d.title + " | width=" + d.body.clientWidth);
 
-  // 마태복음 3번 (하이라이트 없는 편) 열기
   d.getElementById("ntReadBtn").click();
-  const body = await waitBody();
-  await sleep(500);
-  say("reader", (body ? "ok" : "FAIL") + " | " + d.getElementById("rdMid").textContent);
-  say("overflowX", d.documentElement.scrollWidth + "/" + d.documentElement.clientWidth);
-
-  // 1) 형광펜 모드
-  d.getElementById("rdPen").click();
-  await sleep(250);
-  const barTop = d.getElementById("rdHlBar");
-  say("pen.bar", barTop.className + " | " + d.getElementById("hlHint").textContent + " | bottom=" + barTop.style.bottom);
-
-  tapParagraph(1);
-  await sleep(300);
-  say("pen.tap", JSON.stringify(marks()) + " | toast=" + d.getElementById("toast").textContent);
-
-  // 2) 색 바꾸기 (같은 문장 다시 탭)
-  d.querySelector('#hlColors button[data-c="p"]').click();
-  await sleep(150);
-  tapParagraph(1);
-  await sleep(300);
-  say("pen.recolor", JSON.stringify(marks()));
-
-  // 3) 다시 탭 → 해제
-  tapParagraph(1);
-  await sleep(300);
-  say("pen.toggleOff", JSON.stringify(marks()));
-
-  // 4) 지우개 모드
-  tapParagraph(2);
-  await sleep(250);
-  d.querySelector('#hlColors button[data-c="erase"]').click();
-  await sleep(150);
-  const beforeErase = marks().length;
-  tapParagraph(2);
-  await sleep(300);
-  say("pen.erase", beforeErase + " -> " + JSON.stringify(marks()));
-
-  d.getElementById("rdPen").click();
-  await sleep(200);
-  say("pen.off", d.getElementById("rdHlBar").className);
-
-  // 5) 드래그 선택 → 하단 바
-  w.focus();
-  const p2 = para(0);
-  const tn = p2.firstChild;
-  const rg = d.createRange();
-  rg.setStart(tn, 0);
-  rg.setEnd(tn, Math.min(30, tn.length));
-  const sel = w.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(rg);
-  await sleep(500);
-  say("sel.state", "collapsed=" + sel.isCollapsed + " len=" + sel.toString().length + " events=" + selEvents + " | bar=" + d.getElementById("rdHlBar").className + " | " + d.getElementById("hlHint").textContent);
-  d.querySelector('#hlColors button[data-c="b"]').click();
+  await waitBody();
   await sleep(400);
-  say("sel.applied", JSON.stringify(marks()));
+  say("reader", d.getElementById("rdMid").textContent);
 
-  // 6) 줄친 곳 탭 → 고치기
-  const mk = d.querySelector("#rdContent mark.hl");
-  const rm = mk.getBoundingClientRect();
-  clickAt(mk, Math.round(rm.left + 20), Math.round(rm.top + 6));
-  await sleep(300);
-  say("mark.bar", d.getElementById("rdHlBar").className + " | " + d.getElementById("hlHint").textContent);
-  d.querySelector('#hlColors button[data-c="m"]').click();
-  await sleep(300);
-  say("mark.recolor", JSON.stringify(marks()));
-
-  // 7) 모아보기
-  d.getElementById("rdHlList").click();
-  await sleep(300);
-  say("sheet.msg", d.getElementById("hlSheet").className + " | items=" + d.querySelectorAll("#hlList .hl-item").length);
-  d.querySelector('#hlTabs button[data-scope="all"]').click();
-  await sleep(300);
-  say("sheet.all", "items=" + d.querySelectorAll("#hlList .hl-item").length);
-  const delBtn = d.querySelector("#hlList .hl-del");
-  const delName = d.querySelector("#hlList .hl-item-meta").textContent;
-  delBtn.click();
-  await sleep(300);
-  say("sheet.del", delName + " | items=" + d.querySelectorAll("#hlList .hl-item").length);
-  d.getElementById("hlSheetX").click();
+  d.getElementById("rdPen").click();
   await sleep(200);
 
-  // 8) 새로고침 뒤 유지
-  const before = marks();
-  const loaded = new Promise(res => f.addEventListener("load", res, { once: true }));
-  f.src = "preview-test.html?r=" + Date.now();
-  await loaded;
-  await sleep(800);
-  d = f.contentDocument;
-  w = f.contentWindow;
-  attach();
-  d.getElementById("ntReadBtn").click();
-  const body2 = await waitBody();
-  await sleep(600);
-  say("reload", (body2 ? "ok" : "FAIL") + " | " + JSON.stringify(marks()) + " | before=" + JSON.stringify(before));
+  // 노랑으로 긋기
+  d.querySelector('#hlColors button[data-c="y"]').click();
+  await sleep(120);
+  tapParagraph(3);
+  await sleep(250);
+  say("1.add.y", JSON.stringify(marks()));
+
+  // 민트로 색 바꾸기 (같은 문장 다시 탭)
+  d.querySelector('#hlColors button[data-c="m"]').click();
+  await sleep(120);
+  tapParagraph(3);
+  await sleep(250);
+  say("2.recolor.m", JSON.stringify(marks()));
+
+  // 다시 탭하면 해제
+  tapParagraph(3);
+  await sleep(250);
+  say("3.toggleOff", JSON.stringify(marks()));
+
+  // 지우개로 지우기
+  d.querySelector('#hlColors button[data-c="b"]').click();
+  await sleep(120);
+  tapParagraph(4);
+  await sleep(250);
+  const n1 = marks().length;
+  d.querySelector('#hlColors button[data-c="erase"]').click();
+  await sleep(120);
+  tapParagraph(4);
+  await sleep(250);
+  say("4.erase", n1 + " -> " + JSON.stringify(marks()));
+
+  // 다크 모드 규칙 확인
+  let darkRules = 0;
+  for (const sh of Array.from(d.styleSheets)) {
+    let rules = [];
+    try { rules = Array.from(sh.cssRules); } catch (e) { continue; }
+    for (const r of rules) {
+      if (r.type === 4 && r.conditionText && r.conditionText.indexOf("dark") >= 0) {
+        for (const rr of Array.from(r.cssRules)) {
+          if (rr.selectorText && rr.selectorText.indexOf("mark.hl") === 0) darkRules += 1;
+        }
+      }
+    }
+  }
+  say("dark.rules", darkRules + " | mode=" + (w.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const mk = d.querySelector("mark.hl");
+  say("mark.style", mk ? w.getComputedStyle(mk).backgroundColor + " / " + w.getComputedStyle(mk).color : "none");
+
+  // 모아보기 → 다른 편으로 이동
+  d.getElementById("rdHlList").click();
+  await sleep(250);
+  d.querySelector('#hlTabs button[data-scope="all"]').click();
+  await sleep(250);
+  const items = Array.from(d.querySelectorAll("#hlList .hl-item"));
+  say("sheet.all", items.length + " | first=" + (items[0] ? items[0].querySelector(".hl-item-meta").textContent : "-") + " | last=" + (items.length ? items[items.length - 1].querySelector(".hl-item-meta").textContent : "-"));
+  const target = items[items.length - 1];
+  const targetMeta = target.querySelector(".hl-item-meta").textContent;
+  target.querySelector(".hl-item-mid").click();
+  await sleep(1500);
+  say("nav", targetMeta + " -> " + d.getElementById("rdMid").textContent + " | sheet=" + d.getElementById("hlSheet").className + " | flash=" + !!d.querySelector(".hl-flash"));
 
   say("errors", errs.length ? JSON.stringify(errs) : "0");
 }
