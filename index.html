@@ -3039,14 +3039,12 @@
     if (!view || view.classList.contains("hidden")) return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) {
-      if (hlBarMode === "sel") { pendingSel = null; hideHlBar(); }
+      // 아이폰은 바깥을 누르면 선택이 먼저 풀린다. 고른 범위는 남겨 두어야
+      // 다음 탭에서 색을 바로 입힐 수 있다.
       return;
     }
     const spans = rangeToSpans(sel.getRangeAt(0));
-    if (!spans.length) {
-      if (hlBarMode === "sel") { pendingSel = null; hideHlBar(); }
-      return;
-    }
+    if (!spans.length) return;
     pendingSel = { spans: spans };
     showHlBar("sel");
   }
@@ -3085,6 +3083,11 @@
         c: mk.getAttribute("data-c")
       };
       showHlBar("mark");
+      return;
+    }
+    if (hlBarMode === "sel") {
+      pendingSel = null;
+      hideHlBar();
     }
   }
 
