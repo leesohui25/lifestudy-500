@@ -1725,6 +1725,8 @@
         <div class="start-row">
           <span>내 시작일</span>
           <input type="date" id="bibleStartInput" class="start-date-input" aria-label="성경 읽기 시작일 설정">
+          <button type="button" id="bibleTodayBtn" class="preset-btn">오늘</button>
+          <button type="button" id="bibleTomorrowBtn" class="preset-btn">내일</button>
           <button type="button" id="bibleResetBtn" class="reset-start-btn" style="display: none;">초기화</button>
         </div>
         <div class="start-row">
@@ -1765,13 +1767,14 @@
           </select>
         </div>
         <div class="preset-row" id="biblePresetRow">
+          <button type="button" class="preset-btn" data-ot="1" data-nt="1">구1 · 신1</button>
           <button type="button" class="preset-btn" data-ot="3" data-nt="1">1년 1독 (구3·신1)</button>
           <button type="button" class="preset-btn" data-ot="0" data-nt="8">신약 한 달 (신8)</button>
           <button type="button" class="preset-btn" data-ot="0" data-nt="2">신약만 (신2)</button>
           <button type="button" class="preset-btn" data-ot="3" data-nt="0">구약만 (구3)</button>
         </div>
-        <button type="button" id="bibleOpenAnchorBtn" class="start-row" style="cursor:pointer;">이미 읽고 있어요 · 현재 진도로 맞추기 ▾</button>
-        <div id="bibleAnchorPanel" class="anchor-panel hidden">
+        <div id="bibleAnchorPanel" class="anchor-panel" style="margin-top:2px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:2px;">시작할 성경 권 · 장</div>
           <div class="anchor-row">
             <span style="width:34px;color:var(--ink-muted);">구약</span>
             <select id="bibleAnchorOtBook"></select>
@@ -1784,7 +1787,7 @@
             <input type="number" id="bibleAnchorNtCh" min="1" value="1">
             <span>장</span>
           </div>
-          <button type="button" id="bibleApplyAnchorBtn" class="anchor-apply-btn">오늘부터 이 진도로 시작하기</button>
+          <button type="button" id="bibleApplyAnchorBtn" class="anchor-apply-btn">시작일 · 시작 성경 적용하기</button>
         </div>
       </div>
     </header>
@@ -3907,6 +3910,8 @@
     const t = new Date();
     const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
     const diffDays = Math.floor((today - sched.date) / 86400000);
+    const isPending = diffDays < 0;
+    const daysUntil = isPending ? -diffDays : 0;
     const dayIdx = Math.max(0, diffDays);
     const otPace = getBiblePace("ot");
     const ntPace = getBiblePace("nt");
@@ -3928,6 +3933,8 @@
       ntEnd,
       ntCount: ntPace > 0 && ntStart <= BIBLE_NT_TOTAL ? (ntEnd - ntStart + 1) : 0,
       isCustom: sched.isCustom,
+      isPending,
+      daysUntil,
       startStr: sched.startStr
     };
   }
@@ -3956,6 +3963,13 @@
     const totalRead = otRead + ntRead;
 
     document.getElementById("bibleStartInput").value = ranges.startStr;
+    const curOtAnchor = findByCumulativeIndex(BIBLE_OT_BOOKS, ranges.otBase);
+    const curNtAnchor = findByCumulativeIndex(BIBLE_NT_BOOKS, ranges.ntBase);
+    document.getElementById("bibleAnchorOtBook").value = curOtAnchor.book.id;
+    document.getElementById("bibleAnchorOtCh").value = curOtAnchor.msg;
+    document.getElementById("bibleAnchorNtBook").value = curNtAnchor.book.id;
+    document.getElementById("bibleAnchorNtCh").value = curNtAnchor.msg;
+
     const hasProgress = totalRead > 0 || ranges.isCustom || localStorage.getItem(BIBLE_OT_PACE_KEY) !== null || localStorage.getItem(BIBLE_NT_PACE_KEY) !== null;
     document.getElementById("bibleResetBtn").style.display = hasProgress ? "inline-block" : "none";
 
@@ -4009,14 +4023,17 @@
       const otCurBookRead = getBibleRead(otDisplay.book);
       const otBookPct = Math.round((otCurBookRead / otDisplay.book.total) * 100);
       const otRangeLabel = otDoneAll ? "구약 39권 완독!" : formatChapterRange(BIBLE_OT_BOOKS, ranges.otStart, ranges.otEnd);
+      const pendingLabel = ranges.isPending ? (ranges.daysUntil === 1 ? "내일부터 시작" : `${ranges.startStr} 시작 (D-${ranges.daysUntil})`) : "";
 
       document.getElementById("bibleOtNowTitle").textContent = otRangeLabel;
-      document.getElementById("bibleOtNowMeta").textContent = `${otDisplay.book.name} ${otCurBookRead} / ${otDisplay.book.total}장 완료`;
+      document.getElementById("bibleOtNowMeta").textContent = ranges.isPending
+        ? `${pendingLabel} · ${otDisplay.book.name} ${otCurBookRead} / ${otDisplay.book.total}장`
+        : `${otDisplay.book.name} ${otCurBookRead} / ${otDisplay.book.total}장 완료`;
       document.getElementById("bibleOtBookBar").style.width = otBookPct + "%";
-      document.getElementById("bibleOtTodayTag").classList.toggle("visible", otDoneToday);
+      document.getElementById("bibleOtTodayTag").classList.toggle("visible", otDoneToday && !ranges.isPending);
 
       const otMissedBox = document.getElementById("bibleOtMissedBox");
-      if (otMissed > 0) {
+      if (!ranges.isPending && otMissed > 0) {
         otMissedBox.classList.add("visible");
         document.getElementById("bibleOtMissedText").textContent = `${otMissed}장 밀림`;
         document.getElementById("bibleOtMissedAllBtn").style.display = otMissed > 1 ? "inline-block" : "none";
@@ -4028,7 +4045,7 @@
       otBtn.classList.toggle("done", otDoneToday);
       otBtn.textContent = otDoneAll
         ? "구약 전체 완독 완료"
-        : (otDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : `${otRangeLabel} 읽음 체크`);
+        : (otDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : (ranges.isPending ? `${pendingLabel} · 미리 읽음 체크` : `${otRangeLabel} 읽음 체크`));
     }
 
     // 오늘의 신약 카드
@@ -4047,14 +4064,17 @@
       const ntCurBookRead = getBibleRead(ntDisplay.book);
       const ntBookPct = Math.round((ntCurBookRead / ntDisplay.book.total) * 100);
       const ntRangeLabel = ntDoneAll ? "신약 27권 완독!" : formatChapterRange(BIBLE_NT_BOOKS, ranges.ntStart, ranges.ntEnd);
+      const pendingLabelNt = ranges.isPending ? (ranges.daysUntil === 1 ? "내일부터 시작" : `${ranges.startStr} 시작 (D-${ranges.daysUntil})`) : "";
 
       document.getElementById("bibleNtNowTitle").textContent = ntRangeLabel;
-      document.getElementById("bibleNtNowMeta").textContent = `${ntDisplay.book.name} ${ntCurBookRead} / ${ntDisplay.book.total}장 완료`;
+      document.getElementById("bibleNtNowMeta").textContent = ranges.isPending
+        ? `${pendingLabelNt} · ${ntDisplay.book.name} ${ntCurBookRead} / ${ntDisplay.book.total}장`
+        : `${ntDisplay.book.name} ${ntCurBookRead} / ${ntDisplay.book.total}장 완료`;
       document.getElementById("bibleNtBookBar").style.width = ntBookPct + "%";
-      document.getElementById("bibleNtTodayTag").classList.toggle("visible", ntDoneToday);
+      document.getElementById("bibleNtTodayTag").classList.toggle("visible", ntDoneToday && !ranges.isPending);
 
       const ntMissedBox = document.getElementById("bibleNtMissedBox");
-      if (ntMissed > 0) {
+      if (!ranges.isPending && ntMissed > 0) {
         ntMissedBox.classList.add("visible");
         document.getElementById("bibleNtMissedText").textContent = `${ntMissed}장 밀림`;
         document.getElementById("bibleNtMissedAllBtn").style.display = ntMissed > 1 ? "inline-block" : "none";
@@ -4066,7 +4086,7 @@
       ntBtn.classList.toggle("done", ntDoneToday);
       ntBtn.textContent = ntDoneAll
         ? "신약 전체 완독 완료"
-        : (ntDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : `${ntRangeLabel} 읽음 체크`);
+        : (ntDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : (ranges.isPending ? `${pendingLabelNt} · 미리 읽음 체크` : `${ntRangeLabel} 읽음 체크`));
     }
 
     renderBibleBookList("bibleOtPanel", BIBLE_OT_BOOKS, "ot");
@@ -4218,13 +4238,45 @@
     });
   });
 
+  function saveBibleAnchorFromInputs(toastMsg) {
+    const startVal = document.getElementById("bibleStartInput").value || todayStr();
+    const otBookId = document.getElementById("bibleAnchorOtBook").value;
+    const otCh = Math.max(1, parseInt(document.getElementById("bibleAnchorOtCh").value || "1", 10) || 1);
+    const ntBookId = document.getElementById("bibleAnchorNtBook").value;
+    const ntCh = Math.max(1, parseInt(document.getElementById("bibleAnchorNtCh").value || "1", 10) || 1);
+    const otIdx = toCumulativeIndex(BIBLE_OT_BOOKS, otBookId, otCh);
+    const ntIdx = toCumulativeIndex(BIBLE_NT_BOOKS, ntBookId, ntCh);
+
+    localStorage.removeItem(BIBLE_START_KEY);
+    localStorage.removeItem("bible_last_ot_date");
+    localStorage.removeItem("bible_last_nt_date");
+    localStorage.setItem(BIBLE_ANCHOR_KEY, JSON.stringify({ date: startVal, ot: otIdx, nt: ntIdx }));
+
+    renderBibleAll();
+    if (toastMsg) toast(toastMsg);
+  }
+
   document.getElementById("bibleStartInput").addEventListener("change", (e) => {
     const val = e.target.value;
     if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-      localStorage.removeItem(BIBLE_ANCHOR_KEY);
-      localStorage.setItem(BIBLE_START_KEY, val);
-      renderBibleAll();
+      saveBibleAnchorFromInputs();
     }
+  });
+
+  document.getElementById("bibleTodayBtn").addEventListener("click", () => {
+    document.getElementById("bibleStartInput").value = todayStr();
+    saveBibleAnchorFromInputs("오늘부터 시작하도록 맞췄어요");
+  });
+
+  document.getElementById("bibleTomorrowBtn").addEventListener("click", () => {
+    const t = new Date();
+    t.setDate(t.getDate() + 1);
+    document.getElementById("bibleStartInput").value = formatDateStr(t);
+    saveBibleAnchorFromInputs("내일부터 시작하도록 맞췄어요");
+  });
+
+  document.getElementById("bibleApplyAnchorBtn").addEventListener("click", () => {
+    saveBibleAnchorFromInputs("시작일과 시작 성경을 적용했어요");
   });
 
   document.getElementById("bibleResetBtn").addEventListener("click", () => {
@@ -4326,40 +4378,7 @@
     });
   })();
 
-  document.getElementById("bibleOpenAnchorBtn").addEventListener("click", () => {
-    const panel = document.getElementById("bibleAnchorPanel");
-    const ranges = getBibleScheduleRanges();
-    const curOt = findByCumulativeIndex(BIBLE_OT_BOOKS, Math.min(ranges.otStart, BIBLE_OT_TOTAL));
-    const curNt = findByCumulativeIndex(BIBLE_NT_BOOKS, Math.min(ranges.ntStart, BIBLE_NT_TOTAL));
-    document.getElementById("bibleAnchorOtBook").value = curOt.book.id;
-    document.getElementById("bibleAnchorOtCh").value = curOt.msg;
-    document.getElementById("bibleAnchorNtBook").value = curNt.book.id;
-    document.getElementById("bibleAnchorNtCh").value = curNt.msg;
-    panel.classList.toggle("hidden");
-  });
-
-  document.getElementById("bibleApplyAnchorBtn").addEventListener("click", () => {
-    const otBookId = document.getElementById("bibleAnchorOtBook").value;
-    const otCh = Math.max(1, parseInt(document.getElementById("bibleAnchorOtCh").value || "1", 10) || 1);
-    const ntBookId = document.getElementById("bibleAnchorNtBook").value;
-    const ntCh = Math.max(1, parseInt(document.getElementById("bibleAnchorNtCh").value || "1", 10) || 1);
-    const otIdx = toCumulativeIndex(BIBLE_OT_BOOKS, otBookId, otCh);
-    const ntIdx = toCumulativeIndex(BIBLE_NT_BOOKS, ntBookId, ntCh);
-
-    localStorage.removeItem(BIBLE_START_KEY);
-    localStorage.removeItem("bible_last_ot_date");
-    localStorage.removeItem("bible_last_nt_date");
-    localStorage.setItem(BIBLE_ANCHOR_KEY, JSON.stringify({ date: todayStr(), ot: otIdx, nt: ntIdx }));
-
-    const otObj = BIBLE_OT_BOOKS.find((b) => b.id === otBookId);
-    if (otObj) setBibleRead(otObj, Math.min(otObj.total, otCh - 1));
-    const ntObj = BIBLE_NT_BOOKS.find((b) => b.id === ntBookId);
-    if (ntObj) setBibleRead(ntObj, Math.min(ntObj.total, ntCh - 1));
-
-    document.getElementById("bibleAnchorPanel").classList.add("hidden");
-    renderBibleAll();
-    toast("현재 진도로 맞췄어요");
-  });
+  // bibleApplyAnchorBtn already bound above
 
   /* ================= 성경 본문 · 각주 리더 ================= */
 
