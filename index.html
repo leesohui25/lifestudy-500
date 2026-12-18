@@ -1693,24 +1693,6 @@
       <button type="button" class="check-btn" id="ntToggleBtn">누가복음 76번 읽음 체크</button>
     </div>
   </section>
-
-  <div class="tabs">
-    <button type="button" class="tab-btn active" data-tab="ot">구약 (20권)</button>
-    <button type="button" class="tab-btn" data-tab="nt">신약 (21권)</button>
-    <button type="button" class="tab-btn" data-tab="notes">묵상 · 기도 노트</button>
-  </div>
-
-  <p class="list-hint" id="listHint">권 이름을 누르면 본문 목록이 열리고, 거기에서 편수를 누르면 본문이 열려요.</p>
-  <div id="otPanel" class="book-list"></div>
-  <div id="ntPanel" class="book-list hidden"></div>
-
-  <div id="notesPanel" class="book-list hidden">
-    <div class="notes-card">
-      <textarea class="note-input" id="noteInput" placeholder="오늘 읽은 메시지에서 만져진 요점이나 기도를 짧게 적어 보세요."></textarea>
-      <button type="button" class="save-note-btn" id="saveNoteBtn">노트 저장</button>
-    </div>
-    <div id="notesList" class="book-list"></div>
-  </div>
   </div><!-- /#lsSection -->
 
   <div class="section-divider"></div>
@@ -1857,16 +1839,36 @@
         <button type="button" class="check-btn" id="bibleNtToggleBtn">마태복음 1장 읽음 체크</button>
       </div>
     </section>
+  </div><!-- /#bibleSection -->
 
-    <div class="tabs">
-      <button type="button" class="bible-tab-btn tab-btn active" data-btab="ot">구약 (39권 · 929장)</button>
-      <button type="button" class="bible-tab-btn tab-btn" data-btab="nt">신약 (27권 · 260장)</button>
+  <div class="section-divider"></div>
+
+  <div id="allListsSection" class="tracker-section">
+    <div class="section-head-row">
+      <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">전체 목록 · 묵상 노트</span>
+      <button type="button" id="collapseListsBtn" class="settings-toggle hidden">접기 ▴</button>
+    </div>
+    <div class="tabs" style="flex-wrap:wrap;">
+      <button type="button" class="unified-tab-btn tab-btn" data-utab="ls-ot">LS 구약 (20)</button>
+      <button type="button" class="unified-tab-btn tab-btn" data-utab="ls-nt">LS 신약 (21)</button>
+      <button type="button" class="unified-tab-btn tab-btn" data-utab="b-ot">성경 구약 (39)</button>
+      <button type="button" class="unified-tab-btn tab-btn" data-utab="b-nt">성경 신약 (27)</button>
+      <button type="button" class="unified-tab-btn tab-btn" data-utab="notes">묵상 노트</button>
     </div>
 
-    <p class="list-hint">권 이름을 누르면 장별 체크표가 열리고, 바로 본문을 읽거나 읽음 체크할 수 있어요.</p>
-    <div id="bibleOtPanel" class="book-list"></div>
+    <p class="list-hint hidden" id="listHint">권 이름을 누르면 본문/장별 목록이 열려요.</p>
+    <div id="otPanel" class="book-list hidden"></div>
+    <div id="ntPanel" class="book-list hidden"></div>
+    <div id="bibleOtPanel" class="book-list hidden"></div>
     <div id="bibleNtPanel" class="book-list hidden"></div>
-  </div><!-- /#bibleSection -->
+    <div id="notesPanel" class="book-list hidden">
+      <div class="notes-card">
+        <textarea class="note-input" id="noteInput" placeholder="오늘 읽은 메시지에서 만져진 요점이나 기도를 짧게 적어 보세요."></textarea>
+        <button type="button" class="save-note-btn" id="saveNoteBtn">노트 저장</button>
+      </div>
+      <div id="notesList" class="book-list"></div>
+    </div>
+  </div>
 </div>
 
 <section class="wrap hidden" id="viewBook"></section>
@@ -2530,17 +2532,7 @@
     renderAll();
   });
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      document.getElementById("otPanel").classList.toggle("hidden", tab !== "ot");
-      document.getElementById("ntPanel").classList.toggle("hidden", tab !== "nt");
-      document.getElementById("notesPanel").classList.toggle("hidden", tab !== "notes");
-      document.getElementById("listHint").classList.toggle("hidden", tab === "notes");
-    });
-  });
+  // unified tab listener handles all list/note panels below
 
   document.getElementById("saveNoteBtn").addEventListener("click", () => {
     const input = document.getElementById("noteInput");
@@ -4104,42 +4096,50 @@
 
       const card = document.createElement("div");
       card.className = "book-card" + (done ? " completed" : "");
-      card.style.flexDirection = "column";
-      card.style.alignItems = "stretch";
 
       const topRow = document.createElement("div");
-      topRow.style.display = "flex";
-      topRow.style.justifyContent = "space-between";
-      topRow.style.alignItems = "center";
-      topRow.style.gap = "12px";
-
-      const left = document.createElement("div");
-      left.className = "book-left";
-      left.style.cursor = "pointer";
-      left.innerHTML = `
+      topRow.className = "book-top";
+      topRow.style.cursor = "pointer";
+      topRow.innerHTML = `
         <div class="book-title-row">
-          <span class="book-name">${b.name} ${expanded ? "▾" : "▸"}</span>
-          <span class="book-count">${read} / ${b.total}장</span>
+          <span class="book-name">${b.name}</span>
+          <span class="book-count">${read} / ${b.total}장 <span class="book-arrow">${expanded ? "▾" : "›"}</span></span>
         </div>
         <div class="mini-track"><div class="mini-fill ${cls}" style="width:${pct}%"></div></div>
       `;
-      left.addEventListener("click", () => {
+      topRow.addEventListener("click", () => {
         bibleExpandedBook = expanded ? null : b.id;
         renderBibleAll();
       });
 
-      const right = document.createElement("div");
-      right.className = "book-actions";
+      const actions = document.createElement("div");
+      actions.className = "book-actions";
+
+      const leftGroup = document.createElement("div");
+      leftGroup.className = "step-group";
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "step-btn";
+      minusBtn.textContent = "−1";
+      minusBtn.disabled = read <= 0;
+      minusBtn.addEventListener("click", () => {
+        setBibleRead(b, read - 1);
+        renderBibleAll();
+      });
 
       const plusBtn = document.createElement("button");
       plusBtn.type = "button";
       plusBtn.className = "step-btn";
-      plusBtn.textContent = "+1장";
+      plusBtn.textContent = "+1";
       plusBtn.disabled = done;
       plusBtn.addEventListener("click", () => {
         setBibleRead(b, read + 1);
         renderBibleAll();
       });
+
+      leftGroup.appendChild(minusBtn);
+      leftGroup.appendChild(plusBtn);
 
       const doneBtn = document.createElement("button");
       doneBtn.type = "button";
@@ -4157,11 +4157,10 @@
         renderBibleAll();
       });
 
-      right.appendChild(plusBtn);
-      right.appendChild(doneBtn);
-      topRow.appendChild(left);
-      topRow.appendChild(right);
+      actions.appendChild(leftGroup);
+      actions.appendChild(doneBtn);
       card.appendChild(topRow);
+      card.appendChild(actions);
 
       if (expanded) {
         const modeRow = document.createElement("div");
@@ -4351,15 +4350,25 @@
     renderBibleAll();
   });
 
-  document.querySelectorAll(".bible-tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".bible-tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.btab;
-      document.getElementById("bibleOtPanel").classList.toggle("hidden", tab !== "ot");
-      document.getElementById("bibleNtPanel").classList.toggle("hidden", tab !== "nt");
+  let activeUnifiedTab = null;
+  function setUnifiedTab(tab) {
+    activeUnifiedTab = (activeUnifiedTab === tab) ? null : tab;
+    document.querySelectorAll(".unified-tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.utab === activeUnifiedTab);
     });
+    document.getElementById("otPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-ot");
+    document.getElementById("ntPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-nt");
+    document.getElementById("bibleOtPanel").classList.toggle("hidden", activeUnifiedTab !== "b-ot");
+    document.getElementById("bibleNtPanel").classList.toggle("hidden", activeUnifiedTab !== "b-nt");
+    document.getElementById("notesPanel").classList.toggle("hidden", activeUnifiedTab !== "notes");
+    document.getElementById("listHint").classList.toggle("hidden", !activeUnifiedTab || activeUnifiedTab === "notes");
+    document.getElementById("collapseListsBtn").classList.toggle("hidden", !activeUnifiedTab);
+  }
+
+  document.querySelectorAll(".unified-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setUnifiedTab(btn.dataset.utab));
   });
+  document.getElementById("collapseListsBtn").addEventListener("click", () => setUnifiedTab(null));
 
   (function initBibleAnchor() {
     const otSel = document.getElementById("bibleAnchorOtBook");
