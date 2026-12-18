@@ -1750,8 +1750,7 @@
       </div>
       <div class="preset-row" id="bibleModeRow" style="margin-top:8px;">
         <button type="button" class="preset-btn bible-mode-btn" data-mode="custom">직접 설정</button>
-        <button type="button" class="preset-btn bible-mode-btn" data-mode="body">본문 1년 1독</button>
-        <button type="button" class="preset-btn bible-mode-btn" data-mode="fn">본문·각주 1년 1독</button>
+        <button type="button" class="preset-btn bible-mode-btn" data-mode="body">1년 1독</button>
       </div>
       <div id="bibleSettingsPanel" class="settings-panel hidden">
         <div class="start-row">
@@ -4089,7 +4088,7 @@
       const now = new Date();
       const dateDisp = `${now.getMonth() + 1}월 ${now.getDate()}일`;
 
-      document.getElementById("bibleMilestoneTitle").textContent = mode === "fn" ? "본문·각주 1년 1독" : "본문 1년 1독";
+      document.getElementById("bibleMilestoneTitle").textContent = "1년 1독";
       document.getElementById("bibleMilestoneNums").textContent = `${doneDays} / 365일`;
       document.getElementById("bibleMilestoneBar").style.width = planPct + "%";
       document.getElementById("bibleTotalReadText").textContent = `365일 중 ${doneDays}일 완료 (${planPct}%)`;
