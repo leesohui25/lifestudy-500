@@ -4233,8 +4233,8 @@
         : (ntDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : (ranges.isPending ? `${pendingLabelNt} · 미리 읽음 체크` : `${ntRangeLabel} 읽음 체크`));
     }
 
-    const otActive = ranges.otPace > 0 ? findBibleByCumulative(BIBLE_OT_BOOKS, Math.min(BIBLE_OT_TOTAL, Math.max(1, ranges.otStart))).book.id : null;
-    const ntActive = ranges.ntPace > 0 ? findBibleByCumulative(BIBLE_NT_BOOKS, Math.min(BIBLE_NT_TOTAL, Math.max(1, ranges.ntStart))).book.id : null;
+    const otActive = ranges.otPace > 0 ? findByCumulativeIndex(BIBLE_OT_BOOKS, Math.min(BIBLE_OT_TOTAL, Math.max(1, ranges.otStart))).book.id : null;
+    const ntActive = ranges.ntPace > 0 ? findByCumulativeIndex(BIBLE_NT_BOOKS, Math.min(BIBLE_NT_TOTAL, Math.max(1, ranges.ntStart))).book.id : null;
     renderBibleBookList("bibleOtPanel", BIBLE_OT_BOOKS, "ot", otActive);
     renderBibleBookList("bibleNtPanel", BIBLE_NT_BOOKS, "nt", ntActive);
   }
