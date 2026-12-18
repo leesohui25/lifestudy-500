@@ -1,13 +1,13 @@
 {
-  "name": "성경 LS읽기",
-  "short_name": "성경 LS읽기",
+  "name": "성경 LS 진도표",
+  "short_name": "성경 LS 진도표",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F7F8FA",
   "theme_color": "#008B3B",
   "icons": [
     {
-      "src": "icon-lifestudy.png",
+      "src": "icon-bible-ls.png",
       "sizes": "180x180",
       "type": "image/png"
     }
