@@ -4227,11 +4227,13 @@
         : (ntDoneToday ? `오늘 분량 완료 · 다시 누르면 취소` : (ranges.isPending ? `${pendingLabelNt} · 미리 읽음 체크` : `${ntRangeLabel} 읽음 체크`));
     }
 
-    renderBibleBookList("bibleOtPanel", BIBLE_OT_BOOKS, "ot");
-    renderBibleBookList("bibleNtPanel", BIBLE_NT_BOOKS, "nt");
+    const otActive = ranges.otPace > 0 ? findBibleByCumulative(BIBLE_OT_BOOKS, Math.min(BIBLE_OT_TOTAL, Math.max(1, ranges.otStart))).book.id : null;
+    const ntActive = ranges.ntPace > 0 ? findBibleByCumulative(BIBLE_NT_BOOKS, Math.min(BIBLE_NT_TOTAL, Math.max(1, ranges.ntStart))).book.id : null;
+    renderBibleBookList("bibleOtPanel", BIBLE_OT_BOOKS, "ot", otActive);
+    renderBibleBookList("bibleNtPanel", BIBLE_NT_BOOKS, "nt", ntActive);
   }
 
-  function renderBibleBookList(containerId, books, cls) {
+  function renderBibleBookList(containerId, books, cls, activeBookId) {
     const el = document.getElementById(containerId);
     el.innerHTML = "";
     books.forEach((b) => {
@@ -4240,34 +4242,65 @@
       const done = read >= b.total;
       const expanded = bibleExpandedBook === b.id;
 
-      const card = document.createElement("div");
-      card.className = "book-card" + (done ? " completed" : "");
+      const row = document.createElement("div");
+      row.className = "book-row";
 
-      const topRow = document.createElement("div");
-      topRow.className = "book-top";
-      topRow.style.cursor = "pointer";
-      topRow.innerHTML = `
-        <div class="book-title-row">
-          <span class="book-name">${b.name}</span>
-          <span class="book-count">${read} / ${b.total}장 <span class="book-arrow">${expanded ? "▾" : "›"}</span></span>
-        </div>
-        <div class="mini-track"><div class="mini-fill ${cls}" style="width:${pct}%"></div></div>
-      `;
-      topRow.addEventListener("click", () => {
+      const top = document.createElement("div");
+      top.className = "book-row-top";
+
+      const nameWrap = document.createElement("button");
+      nameWrap.type = "button";
+      nameWrap.className = "book-name book-open";
+      nameWrap.title = "장별 목록 열기";
+
+      const nameText = document.createElement("span");
+      nameText.className = "book-name-text";
+      nameText.textContent = b.name;
+      nameWrap.appendChild(nameText);
+
+      if (done) {
+        const badge = document.createElement("span");
+        badge.className = "book-badge done";
+        badge.textContent = "완료";
+        nameWrap.appendChild(badge);
+      } else if (b.id === activeBookId) {
+        const badge = document.createElement("span");
+        badge.className = "book-badge reading";
+        badge.textContent = "오늘";
+        nameWrap.appendChild(badge);
+      }
+
+      const count = document.createElement("span");
+      count.className = "book-count";
+      count.textContent = `${read} / ${b.total}장`;
+
+      const chev = document.createElement("span");
+      chev.className = "book-chev";
+      chev.textContent = expanded ? "▾" : "›";
+
+      nameWrap.appendChild(count);
+      nameWrap.appendChild(chev);
+      nameWrap.addEventListener("click", () => {
         bibleExpandedBook = expanded ? null : b.id;
         renderBibleAll();
       });
 
+      top.appendChild(nameWrap);
+
+      const bar = document.createElement("div");
+      bar.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = `bar-fill ${cls}`;
+      fill.style.width = `${pct}%`;
+      bar.appendChild(fill);
+
       const actions = document.createElement("div");
       actions.className = "book-actions";
 
-      const leftGroup = document.createElement("div");
-      leftGroup.className = "step-group";
-
       const minusBtn = document.createElement("button");
       minusBtn.type = "button";
-      minusBtn.className = "step-btn";
-      minusBtn.textContent = "−1";
+      minusBtn.className = "mini-step-btn";
+      minusBtn.textContent = "-1";
       minusBtn.disabled = read <= 0;
       minusBtn.addEventListener("click", () => {
         setBibleRead(b, read - 1);
@@ -4276,7 +4309,7 @@
 
       const plusBtn = document.createElement("button");
       plusBtn.type = "button";
-      plusBtn.className = "step-btn";
+      plusBtn.className = "mini-step-btn";
       plusBtn.textContent = "+1";
       plusBtn.disabled = done;
       plusBtn.addEventListener("click", () => {
@@ -4284,29 +4317,35 @@
         renderBibleAll();
       });
 
-      leftGroup.appendChild(minusBtn);
-      leftGroup.appendChild(plusBtn);
-
-      const doneBtn = document.createElement("button");
-      doneBtn.type = "button";
-      doneBtn.className = "done-btn" + (done ? " is-done" : "");
-      doneBtn.textContent = done ? "완독 ✓" : "다 읽음";
-      doneBtn.addEventListener("click", () => {
-        if (done) {
+      const allDoneBtn = document.createElement("button");
+      allDoneBtn.type = "button";
+      allDoneBtn.className = "mini-step-btn";
+      allDoneBtn.style.marginLeft = "auto";
+      if (done) {
+        allDoneBtn.textContent = "완독 ✓";
+        allDoneBtn.style.color = "var(--brand)";
+        allDoneBtn.addEventListener("click", () => {
           const prev = parseInt(localStorage.getItem("bible_prev_" + b.id) || "0", 10) || 0;
           localStorage.removeItem("bible_prev_" + b.id);
           setBibleRead(b, prev);
-        } else {
+          renderBibleAll();
+        });
+      } else {
+        allDoneBtn.textContent = "다 읽음";
+        allDoneBtn.addEventListener("click", () => {
           localStorage.setItem("bible_prev_" + b.id, String(read));
           setBibleRead(b, b.total);
-        }
-        renderBibleAll();
-      });
+          renderBibleAll();
+        });
+      }
 
-      actions.appendChild(leftGroup);
-      actions.appendChild(doneBtn);
-      card.appendChild(topRow);
-      card.appendChild(actions);
+      actions.appendChild(minusBtn);
+      actions.appendChild(plusBtn);
+      actions.appendChild(allDoneBtn);
+
+      row.appendChild(top);
+      row.appendChild(bar);
+      row.appendChild(actions);
 
       if (expanded) {
         const modeRow = document.createElement("div");
@@ -4327,7 +4366,7 @@
         pills.appendChild(chkPill);
         pills.appendChild(rdPill);
         modeRow.appendChild(pills);
-        card.appendChild(modeRow);
+        row.appendChild(modeRow);
 
         const grid = document.createElement("div");
         grid.className = "ch-grid";
@@ -4346,10 +4385,10 @@
           });
           grid.appendChild(cb);
         }
-        card.appendChild(grid);
+        row.appendChild(grid);
       }
 
-      el.appendChild(card);
+      el.appendChild(row);
     });
   }
 
