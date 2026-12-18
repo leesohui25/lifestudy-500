@@ -1474,6 +1474,17 @@
     margin: 6px 0 2px;
   }
 
+  #bibleSection {
+    --brand: #2563EB;
+    --brand-deep: #1D4ED8;
+    --brand-soft: #EBF3FF;
+    --ot: #1E40AF;
+    --ot-soft: #EBF3FF;
+    --nt: #2563EB;
+    --nt-soft: #EBF3FF;
+    --surface-soft: #EDF4FF;
+  }
+
   .ch-mode-row {
     display: flex;
     justify-content: space-between;
@@ -1581,7 +1592,7 @@
   <div id="lsSection" class="tracker-section">
   <header class="header">
     <div class="section-head-row">
-      <h1 class="title">500 라이프 스타디 진도표</h1>
+      <h1 class="title">라이프 스타디 진도표</h1>
       <button type="button" id="lsSettingsToggle" class="settings-toggle">설정 ▾</button>
     </div>
     <div id="lsSettingsPanel" class="settings-panel hidden">
@@ -1696,7 +1707,7 @@
 
   <div id="lsListsSection" style="margin-top:10px;">
     <div class="section-head-row">
-      <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 진도 목록</span>
+      <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 목록</span>
       <button type="button" id="collapseLsListsBtn" class="settings-toggle hidden">접기 ▴</button>
     </div>
     <div class="tabs">
@@ -1862,7 +1873,7 @@
 
     <div id="bibleListsSection" style="margin-top:10px;">
       <div class="section-head-row">
-        <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 성경 목록</span>
+        <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 목록</span>
         <button type="button" id="collapseBibleListsBtn" class="settings-toggle hidden">접기 ▴</button>
       </div>
       <div class="tabs">
@@ -2188,15 +2199,13 @@
     const allTotal = otTotal + ntTotal;
     const allRead = otRead + ntRead;
 
-    const target = MILESTONES.find((m) => allRead < m) || allTotal;
-    const pctMs = Math.min(100, Math.round((allRead / target) * 100));
     const pctAll = ((allRead / allTotal) * 100).toFixed(1);
 
-    document.getElementById("milestoneTitle").textContent = `${target} 라이프 스타디 이정표`;
-    document.getElementById("milestoneNums").textContent = `${allRead} / ${target}`;
-    document.getElementById("milestoneBar").style.width = `${pctMs}%`;
+    document.getElementById("milestoneTitle").textContent = "라이프 스타디 전체 진도";
+    document.getElementById("milestoneNums").textContent = `${allRead.toLocaleString()} / ${allTotal.toLocaleString()}`;
+    document.getElementById("milestoneBar").style.width = `${pctAll}%`;
     document.getElementById("totalReadText").textContent = `전체 ${allTotal.toLocaleString()}편 중 ${allRead.toLocaleString()}편 완료 (${pctAll}%)`;
-    document.getElementById("remainText").textContent = allRead >= allTotal ? "완독!" : `${target}편까지 ${target - allRead}편`;
+    document.getElementById("remainText").textContent = allRead >= allTotal ? "완독!" : `남은 ${(allTotal - allRead).toLocaleString()}편`;
 
     const otSched = findByCumulativeIndex(OT_BOOKS, ranges.otEnd);
     const ntSched = findByCumulativeIndex(NT_BOOKS, ranges.ntEnd);
@@ -3928,6 +3937,18 @@
       }
       cum = bookEnd;
     }
+  }
+
+  function formatDateStr(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseDateStr(str) {
+    const [y, m, d] = str.split("-").map((n) => parseInt(n, 10));
+    return new Date(y, (m || 1) - 1, d || 1);
   }
 
   function getBibleScheduleStart() {
