@@ -1,16 +1,15 @@
 {
-  "name": "라이프 스타디 진도표",
-  "short_name": "라이프 스타디",
+  "name": "성경읽기 · LS진도표",
+  "short_name": "성경·LS",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F4F8F5",
-  "theme_color": "#1F7A53",
+  "background_color": "#F7F8FA",
+  "theme_color": "#008B3B",
   "icons": [
     {
       "src": "icon-lifestudy.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

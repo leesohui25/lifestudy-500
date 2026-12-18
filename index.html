@@ -1475,14 +1475,27 @@
   }
 
   #bibleSection {
-    --brand: #2563EB;
-    --brand-deep: #1D4ED8;
-    --brand-soft: #EBF3FF;
-    --ot: #1E40AF;
-    --ot-soft: #EBF3FF;
-    --nt: #2563EB;
-    --nt-soft: #EBF3FF;
-    --surface-soft: #EDF4FF;
+    --brand: #6CA4E8;
+    --brand-deep: #4C84C9;
+    --brand-soft: #EEF5FF;
+    --ot: #5A93DA;
+    --ot-soft: #EEF5FF;
+    --nt: #6CA4E8;
+    --nt-soft: #EEF5FF;
+    --surface-soft: #ECF3FD;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #bibleSection {
+      --brand: #7CB3F2;
+      --brand-deep: #5B95DA;
+      --brand-soft: rgba(124, 179, 242, 0.16);
+      --ot: #7CB3F2;
+      --ot-soft: rgba(124, 179, 242, 0.16);
+      --nt: #7CB3F2;
+      --nt-soft: rgba(124, 179, 242, 0.16);
+      --surface-soft: #202B3D;
+    }
   }
 
   .ch-mode-row {
