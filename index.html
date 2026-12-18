@@ -553,7 +553,7 @@
     cursor: pointer;
   }
 
-  .hidden { display: none; }
+  .hidden { display: none !important; }
 
   /* ---------- 본문 열기 (오늘 카드 · 권 행) ---------- */
   .now-row {
@@ -1868,6 +1868,7 @@
       </div>
       <div id="notesList" class="book-list"></div>
     </div>
+    <button type="button" id="collapseListsBottomBtn" class="settings-toggle hidden" style="width:100%;justify-content:center;padding:10px;margin-top:4px;">목록 접기 ▴</button>
   </div>
 </div>
 
@@ -4354,7 +4355,11 @@
   function setUnifiedTab(tab) {
     activeUnifiedTab = (activeUnifiedTab === tab) ? null : tab;
     document.querySelectorAll(".unified-tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.utab === activeUnifiedTab);
+      const isActive = b.dataset.utab === activeUnifiedTab;
+      b.classList.toggle("active", isActive);
+      const baseLabel = b.dataset.label || b.textContent;
+      b.dataset.label = baseLabel;
+      b.textContent = isActive ? `${baseLabel} ▴` : baseLabel;
     });
     document.getElementById("otPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-ot");
     document.getElementById("ntPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-nt");
@@ -4363,12 +4368,17 @@
     document.getElementById("notesPanel").classList.toggle("hidden", activeUnifiedTab !== "notes");
     document.getElementById("listHint").classList.toggle("hidden", !activeUnifiedTab || activeUnifiedTab === "notes");
     document.getElementById("collapseListsBtn").classList.toggle("hidden", !activeUnifiedTab);
+    document.getElementById("collapseListsBottomBtn").classList.toggle("hidden", !activeUnifiedTab);
   }
 
   document.querySelectorAll(".unified-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => setUnifiedTab(btn.dataset.utab));
   });
   document.getElementById("collapseListsBtn").addEventListener("click", () => setUnifiedTab(null));
+  document.getElementById("collapseListsBottomBtn").addEventListener("click", () => {
+    setUnifiedTab(null);
+    document.getElementById("allListsSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
 
   (function initBibleAnchor() {
     const otSel = document.getElementById("bibleAnchorOtBook");
