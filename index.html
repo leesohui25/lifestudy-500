@@ -1693,6 +1693,21 @@
       <button type="button" class="check-btn" id="ntToggleBtn">누가복음 76번 읽음 체크</button>
     </div>
   </section>
+
+  <div id="lsListsSection" style="margin-top:10px;">
+    <div class="section-head-row">
+      <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 진도 목록</span>
+      <button type="button" id="collapseLsListsBtn" class="settings-toggle hidden">접기 ▴</button>
+    </div>
+    <div class="tabs">
+      <button type="button" class="ls-tab-btn tab-btn" data-lstab="ls-ot">구약 (20)</button>
+      <button type="button" class="ls-tab-btn tab-btn" data-lstab="ls-nt">신약 (21)</button>
+    </div>
+    <p class="list-hint hidden" id="lsListHint">권 이름을 누르면 해당 권의 메시지 목록과 본문을 볼 수 있어요.</p>
+    <div id="otPanel" class="book-list hidden"></div>
+    <div id="ntPanel" class="book-list hidden"></div>
+    <button type="button" id="collapseLsListsBottomBtn" class="settings-toggle hidden" style="width:100%;justify-content:center;padding:10px;margin-top:4px;">목록 접기 ▴</button>
+  </div>
   </div><!-- /#lsSection -->
 
   <div class="section-divider"></div>
@@ -1839,37 +1854,22 @@
         <button type="button" class="check-btn" id="bibleNtToggleBtn">마태복음 1장 읽음 체크</button>
       </div>
     </section>
-  </div><!-- /#bibleSection -->
 
-  <div class="section-divider"></div>
-
-  <div id="allListsSection" class="tracker-section">
-    <div class="section-head-row">
-      <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">전체 목록 · 묵상 노트</span>
-      <button type="button" id="collapseListsBtn" class="settings-toggle hidden">접기 ▴</button>
-    </div>
-    <div class="tabs" style="flex-wrap:wrap;">
-      <button type="button" class="unified-tab-btn tab-btn" data-utab="ls-ot">LS 구약 (20)</button>
-      <button type="button" class="unified-tab-btn tab-btn" data-utab="ls-nt">LS 신약 (21)</button>
-      <button type="button" class="unified-tab-btn tab-btn" data-utab="b-ot">성경 구약 (39)</button>
-      <button type="button" class="unified-tab-btn tab-btn" data-utab="b-nt">성경 신약 (27)</button>
-      <button type="button" class="unified-tab-btn tab-btn" data-utab="notes">묵상 노트</button>
-    </div>
-
-    <p class="list-hint hidden" id="listHint">권 이름을 누르면 본문/장별 목록이 열려요.</p>
-    <div id="otPanel" class="book-list hidden"></div>
-    <div id="ntPanel" class="book-list hidden"></div>
-    <div id="bibleOtPanel" class="book-list hidden"></div>
-    <div id="bibleNtPanel" class="book-list hidden"></div>
-    <div id="notesPanel" class="book-list hidden">
-      <div class="notes-card">
-        <textarea class="note-input" id="noteInput" placeholder="오늘 읽은 메시지에서 만져진 요점이나 기도를 짧게 적어 보세요."></textarea>
-        <button type="button" class="save-note-btn" id="saveNoteBtn">노트 저장</button>
+    <div id="bibleListsSection" style="margin-top:10px;">
+      <div class="section-head-row">
+        <span style="font-size:13px;font-weight:800;color:var(--ink-muted);">권별 성경 목록</span>
+        <button type="button" id="collapseBibleListsBtn" class="settings-toggle hidden">접기 ▴</button>
       </div>
-      <div id="notesList" class="book-list"></div>
+      <div class="tabs">
+        <button type="button" class="bible-list-tab-btn tab-btn" data-btab="b-ot">성경 구약 (39)</button>
+        <button type="button" class="bible-list-tab-btn tab-btn" data-btab="b-nt">성경 신약 (27)</button>
+      </div>
+      <p class="list-hint hidden" id="bibleListHint">권 이름을 누르면 장별 체크/본문 읽기가 열려요.</p>
+      <div id="bibleOtPanel" class="book-list hidden"></div>
+      <div id="bibleNtPanel" class="book-list hidden"></div>
+      <button type="button" id="collapseBibleListsBottomBtn" class="settings-toggle hidden" style="width:100%;justify-content:center;padding:10px;margin-top:4px;">목록 접기 ▴</button>
     </div>
-    <button type="button" id="collapseListsBottomBtn" class="settings-toggle hidden" style="width:100%;justify-content:center;padding:10px;margin-top:4px;">목록 접기 ▴</button>
-  </div>
+  </div><!-- /#bibleSection -->
 </div>
 
 <section class="wrap hidden" id="viewBook"></section>
@@ -2437,6 +2437,7 @@
 
   function renderNotes() {
     const list = document.getElementById("notesList");
+    if (!list) return;
     list.innerHTML = "";
     const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -2535,8 +2536,10 @@
 
   // unified tab listener handles all list/note panels below
 
-  document.getElementById("saveNoteBtn").addEventListener("click", () => {
+  const saveNoteBtnEl = document.getElementById("saveNoteBtn");
+  if (saveNoteBtnEl) saveNoteBtnEl.addEventListener("click", () => {
     const input = document.getElementById("noteInput");
+    if (!input) return;
     const text = input.value.trim();
     if (!text) return;
     const key = `note_${todayStr()}_${Date.now()}`;
@@ -4351,33 +4354,54 @@
     renderBibleAll();
   });
 
-  let activeUnifiedTab = null;
-  function setUnifiedTab(tab) {
-    activeUnifiedTab = (activeUnifiedTab === tab) ? null : tab;
-    document.querySelectorAll(".unified-tab-btn").forEach((b) => {
-      const isActive = b.dataset.utab === activeUnifiedTab;
+  let activeLsListTab = null;
+  function setLsListTab(tab) {
+    activeLsListTab = (activeLsListTab === tab) ? null : tab;
+    document.querySelectorAll(".ls-tab-btn").forEach((b) => {
+      const isActive = b.dataset.lstab === activeLsListTab;
       b.classList.toggle("active", isActive);
       const baseLabel = b.dataset.label || b.textContent;
       b.dataset.label = baseLabel;
       b.textContent = isActive ? `${baseLabel} ▴` : baseLabel;
     });
-    document.getElementById("otPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-ot");
-    document.getElementById("ntPanel").classList.toggle("hidden", activeUnifiedTab !== "ls-nt");
-    document.getElementById("bibleOtPanel").classList.toggle("hidden", activeUnifiedTab !== "b-ot");
-    document.getElementById("bibleNtPanel").classList.toggle("hidden", activeUnifiedTab !== "b-nt");
-    document.getElementById("notesPanel").classList.toggle("hidden", activeUnifiedTab !== "notes");
-    document.getElementById("listHint").classList.toggle("hidden", !activeUnifiedTab || activeUnifiedTab === "notes");
-    document.getElementById("collapseListsBtn").classList.toggle("hidden", !activeUnifiedTab);
-    document.getElementById("collapseListsBottomBtn").classList.toggle("hidden", !activeUnifiedTab);
+    document.getElementById("otPanel").classList.toggle("hidden", activeLsListTab !== "ls-ot");
+    document.getElementById("ntPanel").classList.toggle("hidden", activeLsListTab !== "ls-nt");
+    document.getElementById("lsListHint").classList.toggle("hidden", !activeLsListTab);
+    document.getElementById("collapseLsListsBtn").classList.toggle("hidden", !activeLsListTab);
+    document.getElementById("collapseLsListsBottomBtn").classList.toggle("hidden", !activeLsListTab);
   }
-
-  document.querySelectorAll(".unified-tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => setUnifiedTab(btn.dataset.utab));
+  document.querySelectorAll(".ls-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setLsListTab(btn.dataset.lstab));
   });
-  document.getElementById("collapseListsBtn").addEventListener("click", () => setUnifiedTab(null));
-  document.getElementById("collapseListsBottomBtn").addEventListener("click", () => {
-    setUnifiedTab(null);
-    document.getElementById("allListsSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  document.getElementById("collapseLsListsBtn").addEventListener("click", () => setLsListTab(null));
+  document.getElementById("collapseLsListsBottomBtn").addEventListener("click", () => {
+    setLsListTab(null);
+    document.getElementById("lsListsSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  let activeBibleListTab = null;
+  function setBibleListTab(tab) {
+    activeBibleListTab = (activeBibleListTab === tab) ? null : tab;
+    document.querySelectorAll(".bible-list-tab-btn").forEach((b) => {
+      const isActive = b.dataset.btab === activeBibleListTab;
+      b.classList.toggle("active", isActive);
+      const baseLabel = b.dataset.label || b.textContent;
+      b.dataset.label = baseLabel;
+      b.textContent = isActive ? `${baseLabel} ▴` : baseLabel;
+    });
+    document.getElementById("bibleOtPanel").classList.toggle("hidden", activeBibleListTab !== "b-ot");
+    document.getElementById("bibleNtPanel").classList.toggle("hidden", activeBibleListTab !== "b-nt");
+    document.getElementById("bibleListHint").classList.toggle("hidden", !activeBibleListTab);
+    document.getElementById("collapseBibleListsBtn").classList.toggle("hidden", !activeBibleListTab);
+    document.getElementById("collapseBibleListsBottomBtn").classList.toggle("hidden", !activeBibleListTab);
+  }
+  document.querySelectorAll(".bible-list-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setBibleListTab(btn.dataset.btab));
+  });
+  document.getElementById("collapseBibleListsBtn").addEventListener("click", () => setBibleListTab(null));
+  document.getElementById("collapseBibleListsBottomBtn").addEventListener("click", () => {
+    setBibleListTab(null);
+    document.getElementById("bibleListsSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
   (function initBibleAnchor() {
