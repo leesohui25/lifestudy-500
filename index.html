@@ -4768,41 +4768,47 @@
       `;
     });
 
+    const fk = getFontKey();
+    applyFont();
+
     vr.innerHTML = `
       <div class="rd-bar">
-        <button type="button" class="rd-back" id="brBackBtn">‹ 뒤로</button>
-        <div class="rd-title">${book.name} ${ch}장</div>
-        <div class="rd-tools">
-          ${hasAnyFn ? `<button type="button" class="rd-tool-btn ${bibleReaderState.showAllFn ? "on" : ""}" id="brAllFnBtn">각주</button>` : ""}
-          <button type="button" class="rd-tool-btn" id="brFontMinus">가-</button>
-          <button type="button" class="rd-tool-btn" id="brFontPlus">가+</button>
+        <button type="button" class="back-btn" id="brBackBtn">‹ 진도표</button>
+        <div class="rd-mid"><b>${book.name}</b> ${ch}장 · ${ch}/${book.total}</div>
+        ${hasAnyFn ? `<button type="button" class="rd-tool-btn ${bibleReaderState.showAllFn ? "on" : ""}" id="brAllFnBtn">각주</button>` : ""}
+        <div class="font-seg" id="brFontSeg">
+          <button type="button" data-fs="small" class="${fk === "small" ? "on" : ""}">작게</button>
+          <button type="button" data-fs="normal" class="${fk === "normal" ? "on" : ""}">보통</button>
+          <button type="button" data-fs="large" class="${fk === "large" ? "on" : ""}">크게</button>
         </div>
+      </div>
+      <div class="rd-head">
+        <p class="rd-kicker">${book.name} ${ch}장 · ${isRead ? "읽음" : "읽지 않음"}</p>
+        <h1 class="rd-title">${book.name} ${ch}장</h1>
+        <div class="rd-rule"></div>
       </div>
       <div class="rd-body">
         <div style="font-size:12px;color:var(--ink-muted);margin-bottom:14px;font-weight:600;">
-          ${info.kind === "nt" ? "한국어 회복역 · 초록 위첨자 숫자를 누르면 각주가 열려요" : "한국어 회복역 구약 본문"}
+          ${info.kind === "nt" ? "한국어 회복역 · 파란 위첨자 숫자를 누르면 각주가 열려요" : "한국어 회복역 구약 본문"}
         </div>
         <div class="verse-list" id="brVerseList">${versesHtml}</div>
       </div>
       <div class="rd-foot">
-        <button type="button" class="rd-nav-btn" id="brPrevBtn" ${prevDisabled ? "disabled" : ""}>‹ 이전 장</button>
-        <button type="button" class="check-btn ${isRead ? "done" : ""}" id="brCheckBtn" style="flex:1.4;">${isRead ? `${ch}장 읽음 ✓` : `${ch}장 읽음 체크`}</button>
-        <button type="button" class="rd-nav-btn" id="brNextBtn" ${nextDisabled ? "disabled" : ""}>다음 장 ›</button>
+        <div class="rd-foot-inner">
+          <button type="button" class="rd-nav" id="brPrevBtn" ${prevDisabled ? "disabled" : ""}>이전</button>
+          <button type="button" class="rd-done ${isRead ? "on" : ""}" id="brCheckBtn">${isRead ? `읽음 ✓ (${ch}장)` : "읽음 표시 (완료)"}</button>
+          <button type="button" class="rd-nav" id="brNextBtn" ${nextDisabled ? "disabled" : ""}>다음</button>
+        </div>
       </div>
     `;
 
     document.getElementById("brBackBtn").addEventListener("click", closeBibleReader);
-    document.getElementById("brFontMinus").addEventListener("click", () => {
-      const cur = parseInt(localStorage.getItem("rd_size") || "16", 10) || 16;
-      const nxt = Math.max(13, cur - 1);
-      localStorage.setItem("rd_size", String(nxt));
-      vr.style.setProperty("--rd-size", nxt + "px");
-    });
-    document.getElementById("brFontPlus").addEventListener("click", () => {
-      const cur = parseInt(localStorage.getItem("rd_size") || "16", 10) || 16;
-      const nxt = Math.min(24, cur + 1);
-      localStorage.setItem("rd_size", String(nxt));
-      vr.style.setProperty("--rd-size", nxt + "px");
+    document.getElementById("brFontSeg").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-fs]");
+      if (!b) return;
+      localStorage.setItem(FONT_KEY, b.dataset.fs);
+      applyFont();
+      document.querySelectorAll("#brFontSeg button").forEach((x) => x.classList.toggle("on", x === b));
     });
 
     const allFnBtn = document.getElementById("brAllFnBtn");
