@@ -4104,8 +4104,8 @@
       document.getElementById("bibleOtNowTitle").textContent = otRef || "-";
       document.getElementById("bibleOtNowMeta").textContent = otParsed ? `${dateDisp} · ${otParsed.book.name}` : dateDisp;
       document.getElementById("bibleOtBookBar").style.width = otDone ? "100%" : "0%";
-      document.getElementById("bibleOtTodayTag").classList.toggle("visible", otDone);
-      document.getElementById("bibleOtMissedBox").classList.remove("visible");
+      document.getElementById("bibleOtTodayTag").classList.toggle("show", otDone);
+      document.getElementById("bibleOtMissedBox").classList.remove("show");
       const otBtn = document.getElementById("bibleOtToggleBtn");
       otBtn.textContent = otDone ? `${otRef} 읽음 ✓` : `${otRef} 읽음 체크`;
       otBtn.classList.toggle("done", otDone);
@@ -4115,8 +4115,8 @@
       document.getElementById("bibleNtNowTitle").textContent = ntRef || "-";
       document.getElementById("bibleNtNowMeta").textContent = ntParsed ? `${dateDisp} · ${ntParsed.book.name}${mode === "fn" ? " (각주 포함)" : ""}` : dateDisp;
       document.getElementById("bibleNtBookBar").style.width = ntDone ? "100%" : "0%";
-      document.getElementById("bibleNtTodayTag").classList.toggle("visible", ntDone);
-      document.getElementById("bibleNtMissedBox").classList.remove("visible");
+      document.getElementById("bibleNtTodayTag").classList.toggle("show", ntDone);
+      document.getElementById("bibleNtMissedBox").classList.remove("show");
       const ntBtn = document.getElementById("bibleNtToggleBtn");
       ntBtn.textContent = ntDone ? `${ntRef} 읽음 ✓` : `${ntRef} 읽음 체크`;
       ntBtn.classList.toggle("done", ntDone);
@@ -4175,15 +4175,16 @@
         ? `${pendingLabel} · ${otDisplay.book.name} ${otCurBookRead} / ${otDisplay.book.total}장`
         : `${otDisplay.book.name} ${otCurBookRead} / ${otDisplay.book.total}장 완료`;
       document.getElementById("bibleOtBookBar").style.width = otBookPct + "%";
-      document.getElementById("bibleOtTodayTag").classList.toggle("visible", otDoneToday && !ranges.isPending);
+      document.getElementById("bibleOtTodayTag").classList.toggle("show", otDoneToday && !ranges.isPending);
 
       const otMissedBox = document.getElementById("bibleOtMissedBox");
       if (!ranges.isPending && otMissed > 0) {
-        otMissedBox.classList.add("visible");
-        document.getElementById("bibleOtMissedText").textContent = `${otMissed}장 밀림`;
+        otMissedBox.classList.add("show");
+        const nextOt = findByCumulativeIndex(BIBLE_OT_BOOKS, ranges.otBase + otSinceBase);
+        document.getElementById("bibleOtMissedText").textContent = `밀린 ${otMissed}장 · ${nextOt.book.name} ${nextOt.msg}장`;
         document.getElementById("bibleOtMissedAllBtn").style.display = otMissed > 1 ? "inline-block" : "none";
       } else {
-        otMissedBox.classList.remove("visible");
+        otMissedBox.classList.remove("show");
       }
 
       const otBtn = document.getElementById("bibleOtToggleBtn");
@@ -4216,15 +4217,16 @@
         ? `${pendingLabelNt} · ${ntDisplay.book.name} ${ntCurBookRead} / ${ntDisplay.book.total}장`
         : `${ntDisplay.book.name} ${ntCurBookRead} / ${ntDisplay.book.total}장 완료`;
       document.getElementById("bibleNtBookBar").style.width = ntBookPct + "%";
-      document.getElementById("bibleNtTodayTag").classList.toggle("visible", ntDoneToday && !ranges.isPending);
+      document.getElementById("bibleNtTodayTag").classList.toggle("show", ntDoneToday && !ranges.isPending);
 
       const ntMissedBox = document.getElementById("bibleNtMissedBox");
       if (!ranges.isPending && ntMissed > 0) {
-        ntMissedBox.classList.add("visible");
-        document.getElementById("bibleNtMissedText").textContent = `${ntMissed}장 밀림`;
+        ntMissedBox.classList.add("show");
+        const nextNt = findByCumulativeIndex(BIBLE_NT_BOOKS, ranges.ntBase + ntSinceBase);
+        document.getElementById("bibleNtMissedText").textContent = `밀린 ${ntMissed}장 · ${nextNt.book.name} ${nextNt.msg}장`;
         document.getElementById("bibleNtMissedAllBtn").style.display = ntMissed > 1 ? "inline-block" : "none";
       } else {
-        ntMissedBox.classList.remove("visible");
+        ntMissedBox.classList.remove("show");
       }
 
       const ntBtn = document.getElementById("bibleNtToggleBtn");
