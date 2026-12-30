@@ -37,7 +37,7 @@
     const d = doc();
     return { sw: d.documentElement.scrollWidth, cw: d.documentElement.clientWidth, bsw: d.body.scrollWidth, iw: win().innerWidth };
   }
-  function click(el) { el.dispatchEvent(new win().MouseEvent("click", { bubbles: true, cancelable: true, view: win() })); }
+  function click(el) { const W = fr.contentWindow; el.dispatchEvent(new W.MouseEvent("click", { bubbles: true, cancelable: true, view: W })); }
   function chipsOf(sel) { const e = doc().querySelector(sel); return e ? Array.from(e.querySelectorAll(".chip-ch")).map((c) => c.textContent) : null; }
   function rdChips() { return Array.from(doc().querySelectorAll("#rdChaps button")).map((b) => b.textContent.trim()); }
   async function openBookFromList(panelId, name) {
