@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>LS chapter link test</title>
+<style>
+  body { margin: 0; background: #333; font-family: sans-serif; }
+  #frame { width: 390px; height: 844px; border: 0; display: block; background: #fff; }
+  #log { position: fixed; left: 400px; top: 0; width: calc(100% - 410px); height: 100%; overflow: auto; background: #111; color: #9f9; font: 11px monospace; padding: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<iframe id="frame"></iframe>
+<pre id="log"></pre>
+<script>
+(function () {
+  const out = [];
+  const logEl = document.getElementById("log");
+  function log(step, val) {
+    out.push({ step: step, val: val });
+    logEl.textContent += step + ": " + JSON.stringify(val) + "\n";
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fr = document.getElementById("frame");
+  const win = () => fr.contentWindow;
+  const doc = () => fr.contentDocument;
+  async function waitFor(fn, ms) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < (ms || 8000)) {
+      try { const v = fn(); if (v) return v; } catch (e) {}
+      await sleep(60);
+    }
+    return null;
+  }
+  function vis(id) { const el = doc().getElementById(id); return !!el && !el.classList.contains("hidden"); }
+  function overflow() {
+    const d = doc();
+    return { sw: d.documentElement.scrollWidth, cw: d.documentElement.clientWidth, bsw: d.body.scrollWidth, iw: win().innerWidth };
+  }
+  function click(el) { el.dispatchEvent(new win().MouseEvent("click", { bubbles: true, cancelable: true, view: win() })); }
+  function chipsOf(sel) { const e = doc().querySelector(sel); return e ? Array.from(e.querySelectorAll(".chip-ch")).map((c) => c.textContent) : null; }
+  function rdChips() { return Array.from(doc().querySelectorAll("#rdChaps button")).map((b) => b.textContent.trim()); }
+  async function openBookFromList(panelId, name) {
+    const row = Array.from(doc().querySelectorAll("#" + panelId + " .book-row")).find((r) => r.textContent.includes(name));
+    click(row.querySelector(".book-name"));
+    await waitFor(() => vis("viewBook") && doc().querySelector("#viewBook .msg-open"));
+    await sleep(80);
+  }
+  async function openMsgFromBook(n) {
+    click(doc().querySelector('#viewBook .msg-open[data-n="' + n + '"]'));
+    await waitFor(() => vis("viewReader") && doc().querySelector("#rdChaps button"));
+    await sleep(120);
+  }
+  async function clickChipAndRead(text) {
+    const btn = Array.from(doc().querySelectorAll("#rdChaps button")).find((b) => b.textContent.includes(text));
+    if (!btn) return { missing: text };
+    click(btn);
+    await waitFor(() => vis("viewBibleReader") && doc().querySelector("#brVerseList .verse-item"), 12000);
+    const res = {
+      title: (doc().querySelector("#viewBibleReader .rd-title") || {}).textContent,
+      back: (doc().getElementById("brBackBtn") || {}).textContent,
+      verses: doc().querySelectorAll("#brVerseList .verse-item").length,
+      first: (doc().querySelector("#brVerseList .verse-item") || { textContent: "" }).textContent.replace(/\s+/g, " ").slice(0, 70),
+      overflow: overflow(),
+    };
+    return res;
+  }
+
+  const inject = '<scr' + 'ipt>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||"")+" @"+(e.filename||"")+":"+(e.lineno||""));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+((e.reason&&e.reason.message)||e.reason));});(function(){var oe=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).join(" "));return oe.apply(console,arguments);};})();</scr' + 'ipt>';
+
+  async function start() {
+    let html = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text();
+    if (html.indexOf("ls-data-links.js") < 0) { log("FETCHED HTML has no ls-data-links.js", html.length); }
+    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + inject);
+    const d = fr.contentDocument;
+    d.open(); d.write(html); d.close();
+
+    await waitFor(() => win().LSLINK && win().LSIDX && doc().getElementById("otPanel") && doc().querySelector("#otPanel .book-row"), 15000);
+    await sleep(400);
+    log("LSLINK loaded", { ok: !!win().LSLINK, gids: win().LSLINK ? Object.keys(win().LSLINK.m).length : 0, msgs: win().LSLINK ? Object.values(win().LSLINK.m).reduce((s, o) => s + Object.keys(o).length, 0) : 0 });
+    const keysBefore = Object.keys(win().localStorage).length;
+    log("home overflow", overflow());
+    log("home today chips OT", Array.from(doc().querySelectorAll("#otTodayChaps button")).map((b) => b.textContent.trim()));
+    log("home today chips NT", Array.from(doc().querySelectorAll("#ntTodayChaps button")).map((b) => b.textContent.trim()));
+
+    // ---- 출애굽기 list ----
+    await openBookFromList("otPanel", "출애굽기");
+    log("exo list chips", {
+      51: chipsOf('#viewBook .msg-open[data-n="51"] .msg-chaps'),
+      54: chipsOf('#viewBook .msg-open[data-n="54"] .msg-chaps'),
+      57: chipsOf('#viewBook .msg-open[data-n="57"] .msg-chaps'),
+      59: chipsOf('#viewBook .msg-open[data-n="59"] .msg-chaps'),
+      64: chipsOf('#viewBook .msg-open[data-n="64"] .msg-chaps'),
+      65: chipsOf('#viewBook .msg-open[data-n="65"] .msg-chaps'),
+    });
+    log("viewBook overflow", overflow());
+
+    // ---- exo 57 reader ----
+    await openMsgFromBook(57);
+    log("exo57 reader", { title: doc().querySelector("#viewReader .rd-title").textContent, chips: rdChips(), overflow: overflow(), heights: Array.from(doc().querySelectorAll("#rdChaps button")).map((b) => Math.round(b.getBoundingClientRect().height)) });
+    log("exo57 → 출 20장", await clickChipAndRead("출 20장"));
+    click(doc().getElementById("brBackBtn"));
+    await sleep(200);
+    log("after back (reader)", { reader: vis("viewReader"), bible: vis("viewBibleReader"), title: doc().querySelector("#viewReader .rd-title").textContent });
+    log("exo57 → 시 119편", await clickChipAndRead("시 119편"));
+    click(doc().getElementById("brBackBtn"));
+    await sleep(200);
+    log("after back 2 (reader)", { reader: vis("viewReader"), bible: vis("viewBibleReader") });
+
+    // ---- exo 59 reader ----
+    click(doc().getElementById("rdBack"));
+    await waitFor(() => vis("viewBook"));
+    await sleep(100);
+    await openMsgFromBook(59);
+    log("exo59 reader", { title: doc().querySelector("#viewReader .rd-title").textContent, chips: rdChips() });
+    log("exo59 → chip", await clickChipAndRead("출 20장"));
+    click(doc().getElementById("brBackBtn"));
+    await sleep(150);
+    click(doc().getElementById("rdBack"));
+    await sleep(150);
+    click(doc().getElementById("bkBack"));
+    await sleep(200);
+    log("home back", { home: vis("viewHome"), book: vis("viewBook"), reader: vis("viewReader") });
+
+    // ---- NT: 요한복음 ----
+    const ntTab = doc().querySelector('.ls-tab-btn[data-lstab="ls-nt"]');
+    if (ntTab) click(ntTab);
+    await sleep(120);
+    await openBookFromList("ntPanel", "요한복음");
+    log("jhn list chips", { 1: chipsOf('#viewBook .msg-open[data-n="1"] .msg-chaps'), 51: chipsOf('#viewBook .msg-open[data-n="51"] .msg-chaps') });
+    await openMsgFromBook(51);
+    log("jhn51 reader", { title: doc().querySelector("#viewReader .rd-title").textContent, chips: rdChips() });
+    log("jhn51 → chip", await clickChipAndRead("요 15장"));
+    click(doc().getElementById("brBackBtn"));
+    await sleep(150);
+    click(doc().getElementById("rdBack"));
+    await sleep(150);
+    click(doc().getElementById("bkBack"));
+    await sleep(200);
+
+    // ---- combined: 소신언서 ----
+    const otTab = doc().querySelector('.ls-tab-btn[data-lstab="ls-ot"]');
+    if (otTab) click(otTab);
+    await sleep(100);
+    await openBookFromList("otPanel", "소신언서");
+    log("min list chips", { 1: chipsOf('#viewBook .msg-open[data-n="1"] .msg-chaps'), 2: chipsOf('#viewBook .msg-open[data-n="2"] .msg-chaps'), 10: chipsOf('#viewBook .msg-open[data-n="10"] .msg-chaps'), 34: chipsOf('#viewBook .msg-open[data-n="34"] .msg-chaps') });
+    log("min viewBook overflow", overflow());
+    await openMsgFromBook(1);
+    log("min1 reader", { title: doc().querySelector("#viewReader .rd-title").textContent, chips: rdChips() });
+    log("min1 → chip", await clickChipAndRead("호 1장"));
+    click(doc().getElementById("brBackBtn"));
+    await sleep(150);
+    click(doc().getElementById("rdBack"));
+    await sleep(150);
+    click(doc().getElementById("bkBack"));
+    await sleep(200);
+
+    // ---- today chip from home ----
+    const tc = doc().querySelector("#otTodayChaps button");
+    log("today chip", tc ? tc.textContent.trim() : null);
+    if (tc) {
+      click(tc);
+      await waitFor(() => vis("viewBibleReader") && doc().querySelector("#brVerseList .verse-item"), 12000);
+      log("today chip → bible", { title: (doc().querySelector("#viewBibleReader .rd-title") || {}).textContent, back: (doc().getElementById("brBackBtn") || {}).textContent, verses: doc().querySelectorAll("#brVerseList .verse-item").length });
+      click(doc().getElementById("brBackBtn"));
+      await sleep(200);
+      log("after back (home)", { home: vis("viewHome"), bible: vis("viewBibleReader") });
+    }
+
+    const keysAfter = Object.keys(win().localStorage).length;
+    log("localStorage keys", { before: keysBefore, after: keysAfter });
+    log("__errs", win().__errs);
+    window.__report = out;
+    log("DONE", out.length);
+  }
+
+  // expose a way to set up a screen for screenshots
+  window.__goto = async function (which) {
+    try {
+      if (which === "home") { const h = doc().getElementById("viewHome"); if (h && h.classList.contains("hidden")) { const b = doc().getElementById("bkBack"); if (b) click(b); } win().scrollTo(0, 0); return "home"; }
+      if (which === "book57") {
+        if (vis("viewBibleReader")) click(doc().getElementById("brBackBtn"));
+        if (vis("viewReader")) click(doc().getElementById("rdBack"));
+        if (vis("viewHome")) await openBookFromList("otPanel", "출애굽기");
+        await sleep(120);
+        win().scrollTo(0, 0);
+        const r = doc().querySelector('#viewBook .msg-open[data-n="57"]');
+        if (r) r.scrollIntoView({ block: "center" });
+        return "book57";
+      }
+      if (which === "reader57") {
+        if (vis("viewBibleReader")) click(doc().getElementById("brBackBtn"));
+        if (vis("viewHome")) { await openBookFromList("otPanel", "출애굽기"); await openMsgFromBook(57); }
+        else if (vis("viewBook")) { await openMsgFromBook(57); }
+        win().scrollTo(0, 0);
+        return "reader57";
+      }
+    } catch (e) { return "ERR " + String(e); }
+    return "nothing";
+  };
+
+  start().catch((e) => { log("HARNESS ERROR", String(e && e.stack || e)); window.__report = out; });
+})();
+</script>
+</body>
+</html>

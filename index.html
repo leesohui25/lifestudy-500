@@ -28,6 +28,10 @@
     --gold-soft: #E2F3E9;
     --border: rgba(0, 107, 45, 0.12);
     --shadow: 0 8px 24px rgba(0, 80, 35, 0.06);
+    --link: #5A93DA;
+    --link-deep: #3F78BF;
+    --link-soft: #EEF5FF;
+    --link-border: rgba(90, 147, 218, 0.30);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -48,6 +52,10 @@
       --gold-soft: rgba(46, 194, 107, 0.16);
       --border: rgba(46, 194, 107, 0.16);
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      --link: #7CB3F2;
+      --link-deep: #A6CCF7;
+      --link-soft: rgba(124, 179, 242, 0.16);
+      --link-border: rgba(124, 179, 242, 0.32);
     }
   }
 
@@ -598,6 +606,37 @@
 
   .open-msg-btn:active { transform: scale(0.97); }
 
+  /* ---------- 라이프 스타디 ↔ 성경 장 연동 (파스텔 블루) ---------- */
+  .today-chaps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .today-chaps.hidden { display: none; }
+
+  .chip-link {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid var(--link-border);
+    background: var(--link-soft);
+    color: var(--link-deep);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .chip-link:active { transform: scale(0.97); }
+  .chip-link .ico { font-size: 13px; line-height: 1; }
+
   .book-open {
     appearance: none;
     border: 0;
@@ -783,12 +822,40 @@
 
   .msg-row.read .msg-num { color: var(--brand); }
 
+  .msg-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
   .msg-title {
     font-size: 14.5px;
     font-weight: 600;
     line-height: 1.45;
     letter-spacing: -0.01em;
     word-break: keep-all;
+  }
+
+  .msg-chaps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip-ch {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--link-deep);
+    background: var(--link-soft);
+    border: 1px solid var(--link-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
   }
 
   .msg-check {
@@ -950,6 +1017,35 @@
     padding-left: 11px;
     border-left: 2px solid var(--border);
   }
+
+  .rd-chaps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 18px 20px 0;
+  }
+
+  .rd-chap-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--link-border);
+    background: var(--link-soft);
+    color: var(--link-deep);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .rd-chap-btn:active { transform: scale(0.97); }
+  .rd-chap-btn .ico { font-size: 14px; line-height: 1; }
 
   .rd-loading {
     padding: 60px 20px;
@@ -1687,6 +1783,7 @@
         </div>
         <div class="book-meta" id="otNowMeta">37 / 185편 완료</div>
       </div>
+      <div class="today-chaps hidden" id="otTodayChaps"></div>
       <div class="bar-track">
         <div class="bar-fill ot" id="otBookBar" style="width: 20%"></div>
       </div>
@@ -1712,6 +1809,7 @@
         </div>
         <div class="book-meta" id="ntNowMeta">76 / 79편 완료 · 완독까지 3편!</div>
       </div>
+      <div class="today-chaps hidden" id="ntTodayChaps"></div>
       <div class="bar-track">
         <div class="bar-fill nt" id="ntBookBar" style="width: 96%"></div>
       </div>
@@ -1946,6 +2044,7 @@
 
 <script src="ls-data-index.js"></script>
 <script src="ls-data-bible-plans.js"></script>
+<script src="ls-data-links.js"></script>
 <script>
 (function () {
   const OT_BOOKS = [
@@ -2231,6 +2330,9 @@
     const ntSched = findByCumulativeIndex(NT_BOOKS, ranges.ntEnd);
     const otRangeTitle = formatRangeTitle(OT_BOOKS, ranges.otStart, ranges.otEnd);
     const ntRangeTitle = formatRangeTitle(NT_BOOKS, ranges.ntStart, ranges.ntEnd);
+
+    renderTodayChaps("otTodayChaps", OT_BOOKS, OT_TOTAL, ranges.otStart);
+    renderTodayChaps("ntTodayChaps", NT_BOOKS, NT_TOTAL, ranges.ntStart);
 
     // OT Card (stays on today's scheduled message!)
     const otBookRead = getBookRead(otSched.book);
@@ -2847,10 +2949,14 @@
           const n = cum;
           const isRead = n <= read;
           const isNext = n === read + 1;
+          const lk = lsLinkList(gid, n, 2);
+          const chapsHtml = lk.length
+            ? '<span class="msg-chaps">' + lk.map((x) => '<span class="chip-ch">' + esc(x.label) + "</span>").join("") + "</span>"
+            : "";
           rows += '<div class="msg-row' + (isRead ? " read" : "") + (isNext ? " next" : "") + '">'
             + '<button type="button" class="msg-open" data-n="' + n + '">'
             + '<span class="msg-num">' + n + "</span>"
-            + '<span class="msg-title">' + esc(title || (book.name + " " + n + "번")) + "</span>"
+            + '<span class="msg-main"><span class="msg-title">' + esc(title || (book.name + " " + n + "번")) + "</span>" + chapsHtml + "</span>"
             + "</button>"
             + '<button type="button" class="msg-check' + (isRead ? " on" : "") + '" data-mark="' + n + '" aria-label="' + n + '번까지 읽음">' + (isRead ? "✓" : "○") + "</button>"
             + "</div>";
@@ -3107,13 +3213,30 @@
     const srcMeta = (idxOf(reader.gid).srcs || []).find((s) => s.name === m.book);
 
     mid.innerHTML = "<b>" + esc(book.name) + "</b> " + m.g + "번 · " + (reader.i + 1) + "/" + msgs.length;
+    const lkR = lsLinkList(reader.gid, m.g, 3);
+    const rdChapsHtml = lkR.length
+      ? '<div class="rd-chaps" id="rdChaps">' + lkR.map((x, xi) =>
+          '<button type="button" class="rd-chap-btn" data-chap="' + xi + '"><span class="ico" aria-hidden="true">📖</span>' + esc(x.label) + "</button>"
+        ).join("") + "</div>"
+      : "";
     content.innerHTML = ''
       + '<div class="rd-head">'
       +   '<p class="rd-kicker">' + esc(book.name) + " " + m.g + "번 · " + (isRead ? "읽음" : "읽지 않음") + (srcMeta && srcMeta.name !== book.name ? " · " + esc(srcMeta.name) + " " + m.num + "번" : "") + "</p>"
       +   '<h1 class="rd-title">' + esc(rdTitleText(book, m)) + "</h1>"
       +   '<div class="rd-rule"></div>'
       + "</div>"
+      + rdChapsHtml
       + '<div class="rd-body">' + (m.paras || []).map(paraHtml).join("") + "</div>";
+
+    const rdChapsEl = document.getElementById("rdChaps");
+    if (rdChapsEl) {
+      rdChapsEl.addEventListener("click", (e) => {
+        const cb = e.target.closest ? e.target.closest("button[data-chap]") : null;
+        if (!cb) return;
+        const x = lkR[parseInt(cb.getAttribute("data-chap"), 10)];
+        if (x) lsOpenBible(x.book, x.a);
+      });
+    }
 
     foot.innerHTML = ''
       + '<button type="button" class="rd-nav" id="rdPrev"' + (reader.i === 0 ? " disabled" : "") + ">이전</button>"
@@ -3736,6 +3859,70 @@
       renderHlList();
     });
   })();
+
+  /* ================= 라이프 스타디 ↔ 성경 장 연동 ================= */
+
+  function lsLinkOf(gid, g) {
+    const L = window.LSLINK;
+    if (!L || !L.m) return null;
+    const arr = L.m[gid];
+    if (!arr) return null;
+    const e = arr[String(g)];
+    if (!e) return null;
+    return { own: e[0] || null, refs: e[1] || [] };
+  }
+
+  function lsBibleLabel(ref) {
+    const L = window.LSLINK;
+    const ab = (L && L.books && L.books[ref[0]]) || ref[0];
+    const unit = ref[0] === "psa" ? "편" : "장";
+    return ab + " " + (ref[1] === ref[2] ? String(ref[1]) : ref[1] + "~" + ref[2]) + unit;
+  }
+
+  /* [본권 장, 성경: 헤더의 다른 책 참조...] 순서로 돌려준다 */
+  function lsLinkList(gid, g, max) {
+    const l = lsLinkOf(gid, g);
+    if (!l) return [];
+    const out = [];
+    if (l.own) out.push({ book: l.own[0], a: l.own[1], e: l.own[2], label: lsBibleLabel(l.own), own: true });
+    l.refs.forEach((r) => {
+      out.push({ book: r[0], a: r[1], e: r[2], label: lsBibleLabel(r), own: false });
+    });
+    return max ? out.slice(0, max) : out;
+  }
+
+  /* 라이프 스타디 화면에서 성경 장으로 건너가되, 닫을 때 직전 화면으로 돌아오게 한다 */
+  function lsOpenBible(bookId, ch) {
+    const rd = document.getElementById("viewReader");
+    const bk = document.getElementById("viewBook");
+    let view = "home";
+    if (rd && !rd.classList.contains("hidden")) view = "reader";
+    else if (bk && !bk.classList.contains("hidden")) view = "book";
+    bibleReturn = { view: view, y: window.scrollY };
+    openBibleReader(bookId, ch);
+  }
+
+  function renderTodayChaps(elId, books, total, startIdx) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const f = findByCumulativeIndex(books, Math.max(1, Math.min(startIdx, total)));
+    const lk = lsLinkList(f.book.id, f.msg, 2);
+    if (!lk.length) {
+      el.innerHTML = "";
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = lk.map((x, i) =>
+      '<button type="button" class="chip-link" data-ci="' + i + '"><span class="ico" aria-hidden="true">📖</span>' + esc(x.label) + "</button>"
+    ).join("");
+    el.onclick = (e) => {
+      const b = e.target.closest ? e.target.closest("button[data-ci]") : null;
+      if (!b) return;
+      const x = lk[parseInt(b.getAttribute("data-ci"), 10)];
+      if (x) lsOpenBible(x.book, x.a);
+    };
+  }
 
   /* ================= 오늘 분량 바로 열기 ================= */
 
@@ -4642,6 +4829,7 @@
 
   const BIBLE_PACK_CACHE = {};
   let bibleReaderState = { bookId: "mat", ch: 1, showAllFn: false };
+  let bibleReturn = null;   // 라이프 스타디에서 성경 장으로 건너온 경우 돌아갈 화면 { view, y }
 
   function loadBiblePack(packName) {
     if (BIBLE_PACK_CACHE[packName]) return Promise.resolve(BIBLE_PACK_CACHE[packName]);
@@ -4704,7 +4892,7 @@
     const packName = info.kind === "nt" ? "bible-nt" : "bible-ot";
     vr.innerHTML = `
       <div class="rd-bar">
-        <button type="button" class="rd-back" id="brBackBtn">‹ 뒤로</button>
+        <button type="button" class="rd-back" id="brBackBtn">${bibleReturn ? "‹ LS로" : "‹ 뒤로"}</button>
         <div class="rd-title">${info.book.name} ${ch}장</div>
         <div class="rd-tools">
           <button type="button" class="rd-tool-btn" id="brFontMinus">가-</button>
@@ -4721,7 +4909,7 @@
     } catch (e) {
       vr.innerHTML = `
         <div class="rd-bar">
-          <button type="button" class="rd-back" id="brBackBtn2">‹ 뒤로</button>
+          <button type="button" class="rd-back" id="brBackBtn2">${bibleReturn ? "‹ LS로" : "‹ 뒤로"}</button>
           <div class="rd-title">${info.book.name} ${ch}장</div>
         </div>
         <div class="rd-body" style="padding:36px 16px;text-align:center;color:var(--ink-muted);line-height:1.7;">
@@ -4775,7 +4963,7 @@
 
     vr.innerHTML = `
       <div class="rd-bar">
-        <button type="button" class="back-btn" id="brBackBtn">‹ 진도표</button>
+        <button type="button" class="back-btn" id="brBackBtn">${bibleReturn ? "‹ LS로" : "‹ 진도표"}</button>
         <div class="rd-mid"><b>${book.name}</b> ${ch}장 · ${ch}/${book.total}</div>
         ${hasAnyFn ? `<button type="button" class="rd-tool-btn ${bibleReaderState.showAllFn ? "on" : ""}" id="brAllFnBtn">각주</button>` : ""}
         <div class="font-seg" id="brFontSeg">
@@ -4865,6 +5053,24 @@
 
   function closeBibleReader() {
     document.getElementById("viewBibleReader").classList.add("hidden");
+    if (bibleReturn) {
+      const back = bibleReturn;
+      bibleReturn = null;
+      if (back.view === "reader") {
+        document.getElementById("viewReader").classList.remove("hidden");
+        window.scrollTo(0, back.y || 0);
+        return;
+      }
+      if (back.view === "book") {
+        document.getElementById("viewBook").classList.remove("hidden");
+        window.scrollTo(0, back.y || 0);
+        return;
+      }
+      document.getElementById("viewHome").classList.remove("hidden");
+      renderBibleAll();
+      window.scrollTo(0, back.y || 0);
+      return;
+    }
     document.getElementById("viewHome").classList.remove("hidden");
     renderBibleAll();
   }
