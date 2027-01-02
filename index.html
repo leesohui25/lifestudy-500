@@ -2949,7 +2949,7 @@
           const n = cum;
           const isRead = n <= read;
           const isNext = n === read + 1;
-          const lk = lsLinkList(gid, n, 2);
+          const lk = lsLinkList(gid, n, 3);
           const chapsHtml = lk.length
             ? '<span class="msg-chaps">' + lk.map((x) => '<span class="chip-ch">' + esc(x.label) + "</span>").join("") + "</span>"
             : "";
